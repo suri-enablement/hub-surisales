@@ -5,7 +5,7 @@
  * Por que um proxy? O Hub é estático (GitHub Pages): qualquer token colocado
  * aqui fica público. O token da Salesbud precisa ficar num backend leve
  * (Cloudflare Worker, Google Apps Script, Cloud Function...) que:
- *   1. valida a sessão do Hub (ID token do Google @suri.ai);
+ *   1. valida a sessão do Hub (ID token do Google @rdstation.com);
  *   2. chama a API da Salesbud com o token guardado no servidor;
  *   3. devolve as calls (cruas, mapeadas aqui por salesbud-mapper.js).
  *

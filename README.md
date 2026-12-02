@@ -33,7 +33,7 @@ Links diretos para cada trilha: `treinamentos-rd/index.html#vendas` e `treinamen
 
 O login é feito **só com Google** e a sessão fica salva por 30 dias.
 
-- **Entrar com Google** (Google Identity Services): aceita só contas `@suri.ai`, `@chatbotmaker.io` (domínio principal do workspace da Suri; `@suri.ai` é alias) e `@rdstation.com` com e-mail verificado (lista em `Hub.ALLOWED_DOMAINS`). O cliente OAuth é do Google Cloud da Suri: não precisa de nada no workspace da RD, só que a *Tela de consentimento OAuth* esteja como **Externa** e **Em produção** (com escopos só `openid`/`email`/`profile` não há verificação do Google). Usa apenas o *Client ID* OAuth (`Hub.GOOGLE_CLIENT_ID` em `assets/hub.js`). A chave secreta do cliente **não** é usada e não deve ser commitada. No Google Cloud Console, o domínio do GitHub Pages precisa estar em *Origens JavaScript autorizadas* do cliente OAuth.
+- **Entrar com Google** (Google Identity Services): aceita só contas `@rdstation.com` com e-mail verificado (lista em `Hub.ALLOWED_DOMAINS`). O cliente OAuth fica num projeto próprio do HUB no Google Cloud da Suri (separado do projeto Chatbot Maker): não precisa de nada no workspace da RD, só que a *Tela de consentimento OAuth* esteja como **Externa** e **Em produção** (com escopos só `openid`/`email`/`profile` não há verificação do Google). Usa apenas o *Client ID* OAuth (`Hub.GOOGLE_CLIENT_ID` em `assets/hub.js`). A chave secreta do cliente **não** é usada e não deve ser commitada. No Google Cloud Console, o domínio do GitHub Pages precisa estar em *Origens JavaScript autorizadas* do cliente OAuth.
 
 A validação é feita no navegador. Serve para evitar acesso casual — não é proteção real, já que o código é público no repositório.
 
@@ -71,6 +71,6 @@ npm run typecheck   # tsc --strict sobre desempenho/ (baixa o TypeScript via npx
 
 ### Como ligar a integração com a Salesbud
 
-1. **Não coloque o token da Salesbud no front-end.** O Hub é público no GitHub Pages. Crie um proxy leve (Cloudflare Worker, Apps Script ou Cloud Function) que valide a sessão `@suri.ai` e chame a API da Salesbud com o token guardado no servidor. As rotas esperadas estão em `data/http-provider.js`.
+1. **Não coloque o token da Salesbud no front-end.** O Hub é público no GitHub Pages. Crie um proxy leve (Cloudflare Worker, Apps Script ou Cloud Function) que valide a sessão `@rdstation.com` e chame a API da Salesbud com o token guardado no servidor. As rotas esperadas estão em `data/http-provider.js`.
 2. Confirme em https://docs.salesbud.com.br/ os nomes de campo e a escala das notas (0–10 ou 0–100). Ajuste `data/salesbud-mapper.js`: `SalesbudCall`, `CRITERIA_MAP` e `SOURCE_SCALE`. O teste `tests/desempenho/salesbud-mapper.test.js` serve de checklist.
 3. Em `lib/config.js`, troque `DATA_CONFIG.source` para `'http'`, preencha `httpBaseUrl` e defina quem é gestor (`MANAGER_EMAILS`, ou papel vindo da API).

@@ -11,7 +11,7 @@
   var Hub = {
     SESSION_KEY: SESSION_KEY,
     /* Domínios corporativos aceitos no login com Google. */
-    ALLOWED_DOMAINS: ['suri.ai', 'chatbotmaker.io', 'rdstation.com'],
+    ALLOWED_DOMAINS: ['rdstation.com'],
     /* OAuth Client ID (público por natureza). A chave secreta NÃO deve ficar neste repositório. */
     GOOGLE_CLIENT_ID: '614405209562-3kdiln3kscc8dr7j1abhbevp3r5rb1ar.apps.googleusercontent.com',
 
@@ -33,9 +33,8 @@
     },
 
     /* Login com Google: recebe o ID token (JWT) do Google Identity Services e valida
-       audiência, expiração, e-mail verificado e domínio (@suri.ai, @chatbotmaker.io ou @rdstation.com).
-       Se o token traz `hd` (domínio principal do Google Workspace), ele também precisa estar na lista:
-       quem usa o alias @suri.ai vem com hd = chatbotmaker.io. */
+       audiência, expiração, e-mail verificado e domínio (@rdstation.com).
+       Se o token traz `hd` (domínio principal do Google Workspace), ele também precisa estar na lista. */
     loginWithGoogle: function (credential) {
       var p = decodeJwt(credential);
       if (!p) return { ok: false, reason: 'invalid' };
