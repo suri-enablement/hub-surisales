@@ -44,7 +44,9 @@
   .phase-obj{padding:14px 24px 4px;font-size:13.5px;color:var(--text-secondary);line-height:1.55;}
   .phase-min{display:inline-block;background:var(--surface-2);color:var(--text-secondary);font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:var(--radius-full);font-family:var(--font-mono);}
   .sub-lbl{padding:12px 24px 0;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);}
-  .fala-wrap{padding:6px 24px 6px;}
+  .fala-inline{padding:0;background:none;}
+  .instr-box.fala-inline.open{display:block;}
+  .porta-falas{margin-top:10px;}
   .fala-box{border-radius:var(--radius-md);background:var(--text);padding:12px 16px;}
   .fala-box .option-item{font-size:13.5px;}
   .notes{padding:10px 24px 18px;display:flex;flex-direction:column;gap:8px;}
@@ -234,6 +236,32 @@ const O2 = {
 };
 
 
+// Liga cada pergunta/fala-guia ao passo a que ela se refere.
+// FALA_MAP[call][bloco][i] = índice do passo da fala i, ou 'porta' quando a fala
+// é a pergunta do fechamento de portas do bloco (🔒). O texto das falas não muda.
+const FALA_MAP = [
+  [
+    [0, 2, 4, 5],                 // Fundação
+    [0, 0, 0, 0, 0, 1, 2],        // Diagnóstico
+    [2, 2, 3],                    // Raio-X
+    [0, 1, 2, 2],                 // Resumo, impacto e necessidade
+    [0, 2, 2],                    // Prescrição e fechamento de portas inicial
+    [0, 'porta', 'porta'],        // Demonstração
+    [0, 2, 3, 1],                 // Fechamento da Call 1
+  ],
+  [
+    [3],                          // Abertura com ACE + agenda
+    [0],                          // Retomada e validação
+    ['porta'],                    // Fechamento de portas inicial
+    [1, 'porta', 'porta'],        // Dúvidas e fechamento de portas da solução
+    [0, 2],                       // ROI e COI
+    [0, 0],                       // Fechamento de portas do ROI e do COI
+    [0],                          // Apresentação da proposta
+    [0, 1, 3],                    // Próximos passos e fechamento
+  ],
+];
+const falasFor = (ci, bi, target) => CALLS[ci].blocks[bi].fala.filter((f, i) => FALA_MAP[ci][bi][i] === target);
+
 // Regras de condução (do mesmo material)
 const RULES = [
   ["Padrão", "Processo em 2 calls para todas as oportunidades do Core PME e de expansão."],
@@ -247,6 +275,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // ── STATE ──
 const CALLS = O2.calls;
+const falaBox = list => `<div class="fala-box">${list.map((f,fi)=>`<div class="option-item"><span class="option-letter">${fi+1}</span>${esc(f)}</div>`).join('')}</div>`;
 let cur = 0;
 let checked = CALLS.map(c => c.blocks.map(b => new Array(b.passos.length).fill(false)));
 let expanded = CALLS.map(c => c.blocks.map((b, i) => i === 0));
@@ -309,12 +338,15 @@ function renderBlocks(){
     const pct = Math.round(count/total*100), complete = count === total;
     const items = b.passos.map((p,ii) => `<div class="item ${checked[cur][bi][ii]?'checked':''}" onclick="toggleCheck(${bi},${ii})">
         <div class="item-checkbox"><svg class="item-check-svg" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="item-content"><div class="item-text">${esc(p)}</div></div>
+        <div class="item-content"><div class="item-text">${esc(p)}</div>${(() => {
+          const fl = falasFor(cur, bi, ii);
+          return fl.length ? `<button class="instr-toggle" onclick="toggleInstr(event,'fala-${cur}-${bi}-${ii}',this)"><span class="instr-arrow">▶</span> ${fl.length > 1 ? 'ver perguntas e falas' : 'ver pergunta / fala'}</button>
+            <div class="instr-box fala-inline" id="fala-${cur}-${bi}-${ii}" onclick="event.stopPropagation()">${falaBox(fl)}</div>` : '';
+        })()}</div>
       </div>`).join('');
-    const falas = b.fala.length ? `<div class="sub-lbl">Perguntas e falas-guia</div>
-      <div class="fala-wrap"><div class="fala-box">${b.fala.map((f,fi)=>`<div class="option-item"><span class="option-letter">${fi+1}</span>${esc(f)}</div>`).join('')}</div></div>` : '';
+    const portaFalas = falasFor(cur, bi, 'porta');
     const notes = (b.porta||b.risco||b.sf) ? `<div class="notes">
-      ${b.porta ? `<div class="note porta">${esc(b.porta)}</div>` : ''}
+      ${b.porta ? `<div class="note porta">${esc(b.porta)}${portaFalas.length ? `<div class="porta-falas">${falaBox(portaFalas)}</div>` : ''}</div>` : ''}
       ${b.risco ? `<div class="note risco"><b>⚠️ Previne:</b> ${esc(b.risco)}</div>` : ''}
       ${b.sf ? `<div class="note sf"><b>☁️ Salesforce:</b> ${esc(b.sf)}</div>` : ''}
     </div>` : '';
@@ -335,7 +367,6 @@ function renderBlocks(){
         <div class="phase-obj">${esc(b.obj)}</div>
         <div class="sub-lbl">Passo a passo</div>
         <div class="item-list">${items}</div>
-        ${falas}
         ${notes}
       </div>
     </div>`;
@@ -359,6 +390,12 @@ function renderAfter(){
     <div class="rule gold"><b>Regra de ouro</b><span>${esc(GOLDEN)}</span></div></div></div>`;
   document.getElementById('afterBlocks').innerHTML = html;
   document.getElementById('finishBtn').textContent = `🏁 Finalizar a Call ${cur+1} e ver pontuação`;
+}
+
+function toggleInstr(e, id, btn){
+  e.stopPropagation();
+  document.getElementById(id).classList.toggle('open');
+  btn.classList.toggle('open');
 }
 
 function updateScore(){
