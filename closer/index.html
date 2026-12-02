@@ -10,10 +10,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/hub.css"/>
 <link rel="stylesheet" href="../assets/guide.css"/>
+<script src="../assets/hub.js"></script>
+<script>Hub.guard('../');</script>
 <style>
-  /* seletor de call */
-  .call-switch-wrap{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 20px;}
-  .call-switch{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  :root{--guide-w:1240px;--pop-w:380px;}
+  /* ── layout largo ── */
+  main{max-width:var(--guide-w);padding:24px 24px 100px;}
+  .top-inner{max-width:var(--guide-w);margin:0 auto;padding:0 24px;}
+  .guide-grid{display:grid;grid-template-columns:minmax(0,1fr) var(--pop-w);gap:28px;align-items:start;}
+  .guide-main{min-width:0;}
+  .guide-grid{position:relative;}
+  .guide-side{position:relative;align-self:stretch;}
+  @media (max-width:1100px), (hover:none){.guide-grid{grid-template-columns:1fr;}.guide-side{display:none;}}
+
+  /* ── topo fixo ── */
+  .call-switch-wrap{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 0;}
+  .call-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .call-tab{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-md);padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s;}
   .call-tab:hover{border-color:var(--border-strong);}
   .call-tab.active{border-color:var(--call-color);background:var(--accent-soft-2);}
@@ -21,67 +33,109 @@
   .call-tab b{display:block;font-size:13px;font-weight:600;line-height:1.3;}
   .call-tab span{display:block;font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);}
   .call-tab .pct{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--text-tertiary);font-family:var(--font-mono);}
-  @media (max-width:640px){.call-tab b{font-size:12px;}.call-tab .pct{display:none;}}
 
-  /* resumo da call */
-  .call-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:22px 24px;margin-bottom:18px;position:relative;overflow:hidden;}
-  .call-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--call-color);}
-  .call-card h2{font-size:20px;margin:2px 0 4px;}
-  .call-card .dur{font-size:12px;font-weight:600;color:var(--text-secondary);font-family:var(--font-mono);}
-  .call-card .lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);margin:16px 0 6px;}
-  .call-card p{font-size:14px;line-height:1.6;color:var(--text);}
-  .call-card ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
-  .call-card li{font-size:13.5px;line-height:1.5;color:var(--text);display:flex;gap:8px;}
-  .call-card li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--call-color);margin-top:7px;flex-shrink:0;}
-  .call-io{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
-  @media (max-width:640px){.call-io{grid-template-columns:1fr;gap:0;}}
-  .timebar{display:flex;gap:3px;margin-top:6px;border-radius:8px;overflow:hidden;}
-  .timebar div{background:var(--call-color);opacity:.85;color:#fff;font-size:10.5px;font-weight:700;font-family:var(--font-mono);padding:6px 0;text-align:center;min-width:24px;cursor:pointer;}
-  .timebar div:nth-child(even){opacity:.6;}
-  .timebar-legend{font-size:11.5px;color:var(--text-tertiary);margin-top:6px;}
+  .time-wrap{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 0 12px;}
+  .time-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px;}
+  .time-head .lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);}
+  .time-head .tot{font-size:11.5px;font-weight:600;color:var(--text-secondary);font-family:var(--font-mono);}
+  .timebar{display:flex;gap:4px;}
+  .tseg{position:relative;min-width:56px;border-radius:9px;background:var(--surface-2);border:1.5px solid var(--border);padding:6px 8px 7px;cursor:pointer;overflow:hidden;transition:border-color .15s,background .15s;text-align:left;font:inherit;color:inherit;}
+  .tseg:hover{border-color:var(--call-color);}
+  .tseg .fill{position:absolute;left:0;top:0;bottom:0;background:var(--call-color);opacity:.14;transition:width .3s;}
+  .tseg.active{border-color:var(--call-color);background:var(--surface);box-shadow:var(--shadow-sm);}
+  .tseg.done{border-color:var(--shop-green);}
+  .tseg.done .fill{background:var(--shop-green);opacity:.18;}
+  .tseg .m{position:relative;display:block;font-size:11.5px;font-weight:700;font-family:var(--font-mono);color:var(--text);}
+  .tseg .n{position:relative;display:block;font-size:10.5px;color:var(--text-secondary);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tseg.done .m::after{content:" ✓";color:var(--success);}
+  @media (max-width:820px){.tseg .n{display:none;}.tseg{min-width:34px;padding:6px 4px;text-align:center;}}
 
-  /* conteúdo extra dos blocos */
+  /* ── objetivo e critério de saída em destaque ── */
+  .call-head{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:16px;}
+  @media (max-width:900px){.call-head{grid-template-columns:1fr;}}
+  .hl{border-radius:var(--radius-lg);padding:18px 20px;}
+  .hl .k{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+  .hl-obj{background:var(--call-color);color:#fff;box-shadow:var(--shadow-md);}
+  .hl-obj .k{color:rgba(255,255,255,.8);}
+  .hl-obj h2{font-size:15px;font-weight:600;color:rgba(255,255,255,.85);margin-bottom:6px;}
+  .hl-obj p{font-size:15.5px;line-height:1.55;font-weight:500;}
+  .hl-exit{background:var(--shop-green-soft);border:1.5px solid rgba(0,185,20,.45);}
+  .hl-exit .k{color:var(--success);}
+  .hl ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+  .hl-exit li{font-size:14px;line-height:1.45;font-weight:600;color:#0B5A16;display:flex;gap:8px;}
+  .hl-exit li::before{content:"✓";font-weight:800;color:var(--shop-green);}
+  .hl-in{background:var(--surface);border:1px solid var(--border);}
+  .hl-in .k{color:var(--text-tertiary);}
+  .hl-in li{font-size:13px;line-height:1.45;color:var(--text-secondary);display:flex;gap:8px;}
+  .hl-in li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--call-color);margin-top:6px;flex-shrink:0;}
+
+  /* ── blocos ── */
+  .phase-card{scroll-margin-top:calc(var(--top-h,220px) + 12px);overflow:visible;}
   .phase-obj{padding:14px 24px 4px;font-size:13.5px;color:var(--text-secondary);line-height:1.55;}
   .phase-min{display:inline-block;background:var(--surface-2);color:var(--text-secondary);font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:var(--radius-full);font-family:var(--font-mono);}
-  .sub-lbl{padding:12px 24px 0;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);}
-  .fala-inline{padding:0;background:none;}
-  .instr-box.fala-inline.open{display:block;}
-  .porta-falas{margin-top:10px;}
+  .sub-lbl{padding:12px 24px 0;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);display:flex;justify-content:space-between;gap:10px;}
+  .sub-lbl em{font-style:normal;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-tertiary);}
+  .item{position:relative;}
+  .item.hot{background:var(--accent-soft-2);}
+  .item-fala-hint{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11.5px;font-weight:600;color:var(--accent-strong);}
   .fala-box{border-radius:var(--radius-md);background:var(--text);padding:12px 16px;}
   .fala-box .option-item{font-size:13.5px;}
+  .fala-new{display:inline-block;font-family:var(--font);font-style:normal;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--shop-green);border-radius:var(--radius-full);padding:1px 7px;margin-left:6px;vertical-align:1px;}
   .notes{padding:10px 24px 18px;display:flex;flex-direction:column;gap:8px;}
   .note{font-size:13px;line-height:1.55;border-radius:var(--radius-md);padding:10px 12px;border:1px solid;}
   .note.porta{background:var(--shop-green-soft);border-color:rgba(0,185,20,.35);color:#0B5A16;}
   .note.risco{background:var(--warning-soft);border-color:#EED9AE;color:#7A5308;}
   .note.sf{background:var(--accent-soft);border-color:#C9D3FF;color:var(--accent-strong);}
   .note b{font-weight:700;}
+  .porta-falas{margin-top:10px;}
 
-  /* cards de apoio */
-  .side-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:20px 22px;margin-bottom:14px;}
+  /* ── painel lateral de falas (hover) ── */
+  .fala-panel{position:absolute;left:0;right:0;top:0;z-index:20;background:var(--surface);border:1.5px solid var(--call-color);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transform:translateX(-8px);transition:opacity .14s ease,transform .14s ease;}
+  .fala-panel.live{opacity:1;transform:translateX(0);}
+  .fala-panel::before{content:"";position:absolute;left:-9px;top:var(--arrow-y,22px);width:16px;height:16px;background:var(--surface);border-left:1.5px solid var(--call-color);border-bottom:1.5px solid var(--call-color);transform:rotate(45deg);}
+  .fala-panel .fp-head{padding:14px 18px 10px;border-bottom:1px solid var(--border);}
+  .fala-panel .fp-k{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--call-color);}
+  .fala-panel .fp-t{font-size:14px;font-weight:600;line-height:1.4;margin-top:4px;}
+  .fala-panel .fp-body{padding:14px 18px 16px;}
+  .fala-legend{position:sticky;top:var(--top-h,220px);font-size:12px;color:var(--text-tertiary);line-height:1.55;padding:14px 16px;border:1px dashed var(--border-strong);border-radius:var(--radius-lg);}
+  .fala-legend b{display:block;color:var(--text-secondary);font-size:12.5px;margin-bottom:4px;}
+  .fala-legend .fala-new{margin-left:0;margin-right:4px;}
+
+  /* toque / telas estreitas: fala abre embaixo do passo */
+  .fala-inline{display:none;margin-top:10px;}
+  .item.open .fala-inline{display:block;}
+  @media (min-width:1101px) and (hover:hover){ .fala-inline{display:none !important;} .tap-only{display:none !important;} }
+  @media (max-width:1100px), (hover:none){ .hover-hint{display:none;} }
+
+  /* ── cards de apoio ── */
+  .support{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;}
+  @media (max-width:900px){.support{grid-template-columns:1fr;}}
+  .side-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:20px 22px;}
+  .side-card.wide{grid-column:1 / -1;}
   .side-card h3{font-size:16px;margin-bottom:4px;}
   .side-card .s{font-size:12.5px;color:var(--text-secondary);font-weight:300;margin-bottom:12px;}
   .side-card ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
   .side-card li{font-size:13.5px;line-height:1.5;display:flex;gap:8px;}
   .side-card li::before{content:"✦";color:var(--accent);flex-shrink:0;}
   .side-card .q{font-family:var(--font-assist);font-style:italic;font-size:14.5px;line-height:1.6;background:var(--surface-2);border-radius:var(--radius-md);padding:14px 16px;}
-  .personas{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-  @media (max-width:640px){.personas{grid-template-columns:1fr;}}
+  .personas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+  @media (max-width:900px){.personas{grid-template-columns:1fr 1fr;}}
+  @media (max-width:560px){.personas{grid-template-columns:1fr;}}
   .persona{background:var(--surface-2);border-radius:var(--radius-md);padding:12px 14px;}
   .persona b{display:block;font-size:13px;margin-bottom:3px;}
   .persona span{font-size:12.5px;color:var(--text-secondary);line-height:1.5;}
-  .rules{display:flex;flex-direction:column;gap:10px;}
+  .rules{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
   .rule{border-left:3px solid var(--accent);padding:4px 0 4px 12px;}
   .rule b{display:block;font-size:13.5px;margin-bottom:3px;}
   .rule span{font-size:13px;color:var(--text-secondary);line-height:1.55;}
   .rule.gold{border-left-color:var(--shop-green);}
-  [hidden]{display:none !important;}
+  .finish-wrap{margin-top:22px;}
+  @media (max-width:640px){main{padding:18px 14px 80px;}.top-inner{padding:0 14px;}}
 </style>
-<script src="../assets/hub.js"></script>
-<script>Hub.guard('../');</script>
 </head>
 <body>
 
-<div class="top-fixed">
+<div class="top-fixed" id="topFixed">
   <header class="topnav">
     <div class="wrap">
       <a class="brand" href="../guias/index.html" aria-label="Voltar aos guias">
@@ -94,32 +148,29 @@
       </div>
     </div>
   </header>
-
-  <div class="call-switch-wrap"><div class="call-switch" id="callSwitch"></div></div>
-
-  <div class="progress-bar-wrap">
-    <div class="progress-steps" id="progressSteps"></div>
-  </div>
-
-  <div class="overall-score-wrap">
-    <div class="overall-score-card">
-      <div class="overall-score-label" id="overallLabel">Progresso da Call 1</div>
-      <div class="overall-bar-bg"><div class="overall-bar-fill" id="overallFill" style="width:0%"></div></div>
-      <div class="overall-score-num" id="overallNum">0%</div>
-    </div>
-  </div>
+  <div class="call-switch-wrap"><div class="top-inner"><div class="call-switch" id="callSwitch"></div></div></div>
+  <div class="time-wrap"><div class="top-inner">
+    <div class="time-head"><span class="lbl">Tempo por bloco · clique para ir ao bloco</span><span class="tot" id="timeTot"></span></div>
+    <div class="timebar" id="timebar"></div>
+  </div></div>
 </div>
 
 <main>
-  <div class="motivation-banner">
-    <div class="motivation-quote">"O modelo certo é o que garante tempo para diagnosticar bem e um momento próprio para pedir a venda, sem abrir espaço para o lead sumir."</div>
-    <div class="motivation-source">Processo de vendas em 2 calls · Atualizado em 02/12/2026</div>
-  </div>
-
   <div id="guideArea">
-    <div id="callCard"></div>
-    <div id="blocksContainer"></div>
-    <div id="afterBlocks"></div>
+    <div id="callHead"></div>
+    <div class="guide-grid">
+      <div class="guide-main">
+        <div id="blocksContainer"></div>
+      </div>
+      <aside class="guide-side">
+        <div class="fala-legend" id="falaLegend"><b>💬 Sugestões de fala</b>Passe o mouse sobre um passo: a fala abre aqui ao lado e fecha quando você tira o mouse.<br/><br/><span class="fala-new" style="margin-left:0">Nova</span> = sugestão criada pelo Enablement para passos que não tinham fala no material.</div>
+        <div class="fala-panel" id="falaPanel">
+          <div class="fp-head"><div class="fp-k">Sugestão de fala</div><div class="fp-t" id="fpTitle"></div></div>
+          <div class="fp-body" id="fpBody"></div>
+        </div>
+      </aside>
+    </div>
+    <div class="support" id="afterBlocks"></div>
     <div class="finish-wrap" id="finishWrap">
       <button class="btn-finish" onclick="showResult()" id="finishBtn">🏁 Finalizar a call e ver pontuação</button>
     </div>
@@ -142,7 +193,7 @@
 
 <script>
 // ─────────────────────────────────────────────
-// CONTEÚDO — fonte única: "Modelos de Condução de Call de Vendas"
+// CONTEÚDO — fonte: "Modelos de Condução de Call de Vendas"
 // (Suri × RD Station · Sales Enablement): processo em 2 calls.
 // Cada passo do passo a passo vira um item marcável; a pontuação de
 // cada call é a % de passos cumpridos.
@@ -269,13 +320,55 @@ const RULES = [
 ];
 const GOLDEN = "Nenhuma call termina sem o próximo passo agendado no calendário do lead, com data, horário e participantes.";
 
+
+// Sugestões de fala criadas pelo Enablement para os passos que não tinham
+// nenhuma fala no material. NEW_FALAS[call][bloco] = { índiceDoPasso: [falas] }
+const NEW_FALAS = [
+  [
+    { 1: ["“Vi que vocês atuam com [segmento] em [cidade]. Como tem sido o movimento de vendas por aí nos últimos meses?”"],
+      3: ["“O [SDR] me contou que vocês querem [objetivo] e que hoje o desafio é [problema]. Isso continua assim ou mudou algo desde a conversa com ele?”",
+          "“Vocês já são clientes RD Station ou TOTVS, ou negociam com algum parceiro?”"] },
+    {},
+    { 0: ["“Hoje, de onde vêm os clientes que chegam no WhatsApp? Vocês investem em mídia ou Click to WhatsApp? Quanto, mais ou menos, por mês?”",
+          "“E com quem já comprou ou parou de comprar: vocês fazem algum relacionamento pelo WhatsApp?”"],
+      1: ["“Me explica como é uma venda hoje, do primeiro ‘oi’ no WhatsApp até o pagamento. Quem atende e como o time se organiza?”",
+          "“Se você pudesse desenhar o atendimento ideal, como ele seria?”"] },
+    {},
+    { 1: ["“E para você ficar tranquilo com a implantação: a gente acompanha desde o onboarding, com suporte e um time de CS ao seu lado depois que tudo entra no ar.”"] },
+    { 1: ["“Agora vou te mostrar a jornada do seu cliente do começo ao fim: ele vê o catálogo, monta o carrinho e paga sem sair do WhatsApp.”"],
+      2: ["“Repara aqui: a IA conduz a conversa e, quando precisa, passa para o seu vendedor, que já recebe todo o histórico do cliente.”"],
+      3: ["“Isso que você acabou de ver é o que resolve [dor]. Na prática, significa [ganho de receita] para vocês. Faz sentido até aqui?”"],
+      4: ["“Para não tomar seu tempo com o que não importa agora, vou focar só no que resolve [dor 1] e [dor 2]. Combinado?”"],
+      5: ["“[Nome], pensando no seu dia a dia como [cargo], o que é mais importante você ver funcionando aqui?”"] },
+    { 4: ["“Para eu montar o retorno com os números de vocês: confirmo [conversas por mês], [taxa de conversão] e [ticket médio]? Se faltar algum dado, você consegue me mandar ainda hoje?”"] },
+  ],
+  [
+    { 0: ["“[Nome], obrigado por reservar esse tempo de novo. Que bom ter o [decisor] com a gente hoje.”"],
+      1: ["“Reservamos uns 30 a 40 minutos. Continua dando para vocês?”"],
+      2: ["“Minha expectativa é sairmos daqui com uma decisão. Qual é a expectativa de vocês para hoje?”"] },
+    { 1: ["“Desde a nossa conversa, mudou alguma coisa no cenário, na prioridade ou em quem participa da decisão?”"],
+      2: ["“[Decisor], antes de seguir quero ouvir de você: o que mais pesa nessa decisão?”"] },
+    { 0: ["“Resolver [dor] continua sendo prioridade para este mês?”"],
+      1: ["“Além de vocês, mais alguém precisa aprovar ou assinar?”"],
+      2: ["“Aquele orçamento de [valor] que conversamos continua reservado para isso?”"] },
+    { 0: ["“Depois da nossa última conversa, ficou alguma dúvida sobre o que você viu?”"],
+      2: ["“Você chegou a mostrar para mais alguém do time? Trouxeram alguma pergunta?”"] },
+    { 1: ["“Com as premissas que vocês me passaram, a projeção é de [ganho] por mês, com payback em [n] meses.”"],
+      3: ["“Todos os números aqui são de vocês: [conversas], [conversão] e [ticket]. Algum deles você ajustaria?”"] },
+    { 1: ["“O que falta para esses números fazerem sentido para vocês?”"] },
+    { 1: ["“O contrato é de [prazo], com pagamento [condição]. Quer que eu detalhe algum ponto?”"],
+      2: ["“Como a solução e o retorno já estão validados, agora é escolher a forma de pagamento que melhor encaixa no fluxo de caixa de vocês.”"] },
+    { 2: ["“Consigo avaliar essa condição se [contrapartida: fechar hoje / contrato de [prazo]]. Funciona para vocês?”"],
+      4: ["“Então fica assim: [próximo marco] no dia [data] às [hora], com [participantes]. Já te envio o convite agora.”"] },
+  ],
+];
+
 const CALL_COLORS = ['#4A54FF', '#E0731A'];
 const CALL_SHORT = ['Diagnóstico + Solução', 'Proposta e Fechamento'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ── STATE ──
 const CALLS = O2.calls;
-const falaBox = list => `<div class="fala-box">${list.map((f,fi)=>`<div class="option-item"><span class="option-letter">${fi+1}</span>${esc(f)}</div>`).join('')}</div>`;
 let cur = 0;
 let checked = CALLS.map(c => c.blocks.map(b => new Array(b.passos.length).fill(false)));
 let expanded = CALLS.map(c => c.blocks.map((b, i) => i === 0));
@@ -283,15 +376,27 @@ let showingResult = false;
 
 const blocks = () => CALLS[cur].blocks;
 const blockChecked = (ci, bi) => checked[ci][bi].filter(Boolean).length;
+// falas de um passo: as do material + as novas do Enablement (só onde não havia)
+function passoFalas(ci, bi, ii){
+  const orig = falasFor(ci, bi, ii).map(t => ({t, novo:false}));
+  const add = ((NEW_FALAS[ci][bi] || {})[ii] || []).map(t => ({t, novo:true}));
+  return orig.concat(add);
+}
 function callScore(ci){
   const tot = CALLS[ci].blocks.reduce((s,b) => s + b.passos.length, 0);
   const done = CALLS[ci].blocks.reduce((s,b,bi) => s + blockChecked(ci,bi), 0);
   return tot ? Math.round(done / tot * 100) : 0;
 }
+const falaBox = list => `<div class="fala-box">${list.map((f,fi)=>`<div class="option-item"><span class="option-letter">${fi+1}</span><span>${esc(f.t)}${f.novo ? '<span class="fala-new">Nova</span>' : ''}</span></div>`).join('')}</div>`;
 
 function render(){
   document.documentElement.style.setProperty('--call-color', CALL_COLORS[cur]);
-  renderSwitch(); renderProgressSteps(); renderCallCard(); renderBlocks(); renderAfter(); updateScore();
+  renderSwitch(); renderTimebar(); renderCallHead(); renderBlocks(); renderAfter(); updateScore(); resetPanel();
+  syncTopHeight();
+}
+function syncTopHeight(){
+  const h = document.getElementById('topFixed').offsetHeight;
+  document.documentElement.style.setProperty('--top-h', (h + 16) + 'px');
 }
 
 function renderSwitch(){
@@ -303,31 +408,37 @@ function renderSwitch(){
     </button>`).join('');
 }
 
-function renderProgressSteps(){
-  document.getElementById('progressSteps').innerHTML = blocks().map((b,i) => {
-    const complete = blockChecked(cur,i) === b.passos.length;
-    return `<div class="step-tab ${complete?'complete':''}" onclick="jumpToBlock(${i})">
-      <div class="step-num">${complete ? '✓' : (i+1)}</div>
-      <div class="step-label">${esc(b.t.replace(/^Bloco \d+ · /,''))}</div>
-    </div>`;
+function renderTimebar(){
+  const bl = blocks();
+  const tot = bl.reduce((s,b) => s + b.min, 0);
+  document.getElementById('timeTot').textContent = `${tot} min somando os blocos · ${CALLS[cur].dur}`;
+  document.getElementById('timebar').innerHTML = bl.map((b,i) => {
+    const pct = Math.round(blockChecked(cur,i) / b.passos.length * 100);
+    const done = pct === 100;
+    return `<button class="tseg ${expanded[cur][i]?'active':''} ${done?'done':''}" style="flex:${b.min}" title="${esc(b.t)} · ${b.min} min" onclick="jumpToBlock(${i})">
+      <span class="fill" style="width:${pct}%"></span>
+      <span class="m">${i+1} · ${b.min}′</span>
+      <span class="n">${esc(b.t.replace(/^Bloco \d+ · /,''))}</span>
+    </button>`;
   }).join('');
 }
 
-function renderCallCard(){
+function renderCallHead(){
   const c = CALLS[cur];
-  const tot = c.blocks.reduce((s,b) => s + b.min, 0);
-  document.getElementById('callCard').innerHTML = `<div class="call-card">
-    <div class="phase-tag">Reunião ${cur+1} de 2</div>
-    <h2>${esc(c.title)}</h2>
-    <div class="dur">⏱ ${esc(c.dur)}</div>
-    <div class="lbl">Objetivo</div><p>${esc(c.obj)}</p>
-    <div class="call-io">
-      <div><div class="lbl">Para começar</div><ul>${c.entrada.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-      <div><div class="lbl">Critério de saída</div><ul>${c.saida.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  document.getElementById('callHead').innerHTML = `<div class="call-head">
+    <div class="hl hl-obj">
+      <div class="k">🎯 Objetivo da call</div>
+      <h2>${esc(c.title)} · ⏱ ${esc(c.dur)}</h2>
+      <p>${esc(c.obj)}</p>
     </div>
-    <div class="lbl">Tempo por bloco</div>
-    <div class="timebar">${c.blocks.map((b,i)=>`<div style="flex:${b.min}" title="${esc(b.t)} · ${b.min} min" onclick="jumpToBlock(${i})">${b.min}′</div>`).join('')}</div>
-    <div class="timebar-legend">${tot} min somando os blocos · clique num trecho para ir ao bloco</div>
+    <div class="hl hl-exit">
+      <div class="k">🏁 Critério de saída</div>
+      <ul>${c.saida.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    </div>
+  </div>
+  <div class="hl hl-in" style="margin:-4px 0 16px">
+    <div class="k">Para começar</div>
+    <ul style="flex-direction:row;flex-wrap:wrap;gap:6px 22px">${c.entrada.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   </div>`;
 }
 
@@ -336,15 +447,19 @@ function renderBlocks(){
   document.getElementById('blocksContainer').innerHTML = blocks().map((b,bi) => {
     const count = blockChecked(cur,bi), total = b.passos.length;
     const pct = Math.round(count/total*100), complete = count === total;
-    const items = b.passos.map((p,ii) => `<div class="item ${checked[cur][bi][ii]?'checked':''}" onclick="toggleCheck(${bi},${ii})">
+    const items = b.passos.map((p,ii) => {
+      const fl = passoFalas(cur, bi, ii);
+      return `<div class="item ${checked[cur][bi][ii]?'checked':''}" data-b="${bi}" data-i="${ii}"
+          onclick="toggleCheck(${bi},${ii})" onmouseenter="showPanel(${bi},${ii},this)" onmouseleave="hidePanel(this)">
         <div class="item-checkbox"><svg class="item-check-svg" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="item-content"><div class="item-text">${esc(p)}</div>${(() => {
-          const fl = falasFor(cur, bi, ii);
-          return fl.length ? `<button class="instr-toggle" onclick="toggleInstr(event,'fala-${cur}-${bi}-${ii}',this)"><span class="instr-arrow">▶</span> ${fl.length > 1 ? 'ver perguntas e falas' : 'ver pergunta / fala'}</button>
-            <div class="instr-box fala-inline" id="fala-${cur}-${bi}-${ii}" onclick="event.stopPropagation()">${falaBox(fl)}</div>` : '';
-        })()}</div>
-      </div>`).join('');
-    const portaFalas = falasFor(cur, bi, 'porta');
+        <div class="item-content">
+          <div class="item-text">${esc(p)}</div>
+          <button class="instr-toggle tap-only" onclick="toggleInline(event,this)"><span class="instr-arrow">▶</span> ${fl.length > 1 ? 'ver perguntas e falas' : 'ver pergunta / fala'}</button>
+          <div class="fala-inline" onclick="event.stopPropagation()">${falaBox(fl)}</div>
+        </div>
+      </div>`;
+    }).join('');
+    const portaFalas = falasFor(cur, bi, 'porta').map(t => ({t, novo:false}));
     const notes = (b.porta||b.risco||b.sf) ? `<div class="notes">
       ${b.porta ? `<div class="note porta">${esc(b.porta)}${portaFalas.length ? `<div class="porta-falas">${falaBox(portaFalas)}</div>` : ''}</div>` : ''}
       ${b.risco ? `<div class="note risco"><b>⚠️ Previne:</b> ${esc(b.risco)}</div>` : ''}
@@ -365,12 +480,50 @@ function renderBlocks(){
       </div>
       <div class="phase-body">
         <div class="phase-obj">${esc(b.obj)}</div>
-        <div class="sub-lbl">Passo a passo</div>
+        <div class="sub-lbl"><span>Passo a passo</span><em class="hover-hint">passe o mouse no passo para ver a fala ao lado</em></div>
         <div class="item-list">${items}</div>
         ${notes}
       </div>
     </div>`;
   }).join('');
+}
+
+// ── popup lateral: abre ao passar o mouse no passo, na altura dele, e fecha ao tirar ──
+function showPanel(bi, ii, el){
+  const panel = document.getElementById('falaPanel');
+  const side = panel.parentElement;
+  if (getComputedStyle(side).display === 'none') return;
+  document.querySelectorAll('.item.hot').forEach(x => x.classList.remove('hot'));
+  el.classList.add('hot');
+  document.getElementById('fpTitle').textContent = blocks()[bi].passos[ii];
+  document.getElementById('fpBody').innerHTML = falaBox(passoFalas(cur, bi, ii));
+  // alinha o popup ao passo, sem passar do fim da área dos blocos
+  const sideTop = side.getBoundingClientRect().top;
+  const itemRect = el.getBoundingClientRect();
+  const ph = panel.offsetHeight;
+  const topH = document.getElementById('topFixed').offsetHeight;
+  let top = itemRect.top - sideTop - 6;
+  // fica sempre visível na tela: abaixo do topo fixo e acima do rodapé da janela
+  top = Math.min(top, window.innerHeight - sideTop - ph - 12);
+  top = Math.max(top, topH + 8 - sideTop);
+  top = Math.max(0, Math.min(top, side.offsetHeight - ph));
+  panel.style.top = top + 'px';
+  panel.style.setProperty('--arrow-y', Math.max(14, Math.min(itemRect.top - sideTop - top + 12, ph - 30)) + 'px');
+  panel.classList.add('live');
+  document.getElementById('falaLegend').style.visibility = 'hidden';
+}
+function hidePanel(el){
+  el.classList.remove('hot');
+  resetPanel();
+}
+function resetPanel(){
+  document.getElementById('falaPanel').classList.remove('live');
+  document.getElementById('falaLegend').style.visibility = '';
+}
+function toggleInline(e, btn){
+  e.stopPropagation();
+  btn.closest('.item').classList.toggle('open');
+  btn.classList.toggle('open');
 }
 
 function renderAfter(){
@@ -383,27 +536,17 @@ function renderAfter(){
   }
   html += `<div class="side-card"><h3>↔ Entre uma call e outra</h3>
     <div class="s">Da Call 1 para a Call 2</div><ul>${li(O2.between)}</ul></div>`;
-  html += `<div class="side-card"><h3>👥 Adapte a demonstração, o ROI e o COI à persona presente</h3>
-    <div class="personas" style="margin-top:12px">${PERSONAS.map(p => `<div class="persona"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div></div>`;
-  html += `<div class="side-card"><h3>📏 Regras de condução</h3>
-    <div class="rules" style="margin-top:12px">${RULES.map(r => `<div class="rule"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}
+  html += `<div class="side-card wide"><h3>👥 Adapte a demonstração, o ROI e o COI à persona presente</h3>
+    <div class="personas">${PERSONAS.map(p => `<div class="persona"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div></div>`;
+  html += `<div class="side-card ${cur === 0 ? 'wide' : ''}"><h3>📏 Regras de condução</h3>
+    <div class="rules">${RULES.map(r => `<div class="rule"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}
     <div class="rule gold"><b>Regra de ouro</b><span>${esc(GOLDEN)}</span></div></div></div>`;
   document.getElementById('afterBlocks').innerHTML = html;
   document.getElementById('finishBtn').textContent = `🏁 Finalizar a Call ${cur+1} e ver pontuação`;
 }
 
-function toggleInstr(e, id, btn){
-  e.stopPropagation();
-  document.getElementById(id).classList.toggle('open');
-  btn.classList.toggle('open');
-}
-
 function updateScore(){
-  const pct = callScore(cur);
-  document.getElementById('scoreText').textContent = `Call ${cur+1} · ${pct}%`;
-  document.getElementById('overallFill').style.width = pct + '%';
-  document.getElementById('overallNum').textContent = pct + '%';
-  document.getElementById('overallLabel').textContent = `Progresso da Call ${cur+1}`;
+  document.getElementById('scoreText').textContent = `Call ${cur+1} · ${callScore(cur)}%`;
 }
 
 function setCall(ci){
@@ -413,9 +556,8 @@ function setCall(ci){
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 function scrollToBlock(bi){
-  const el = document.getElementById('block-' + bi), head = document.querySelector('.top-fixed');
+  const el = document.getElementById('block-' + bi), head = document.getElementById('topFixed');
   if (!el || !head) return;
   window.scrollTo({ top: Math.max(window.scrollY + el.getBoundingClientRect().top - head.offsetHeight - 14, 0), behavior: 'smooth' });
 }
@@ -426,6 +568,7 @@ function togglePhase(bi){
   if (opening) setTimeout(() => scrollToBlock(bi), 50);
 }
 function jumpToBlock(bi){
+  if (showingResult) hideResult();
   expanded[cur] = expanded[cur].map((v,i) => i === bi);
   render();
   setTimeout(() => scrollToBlock(bi), 50);
@@ -433,11 +576,18 @@ function jumpToBlock(bi){
 function toggleCheck(bi, ii){
   checked[cur][bi][ii] = !checked[cur][bi][ii];
   const b = blocks()[bi];
+  let next = null;
   if (blockChecked(cur,bi) === b.passos.length) {
     expanded[cur][bi] = false;
-    if (bi + 1 < blocks().length) { expanded[cur][bi+1] = true; setTimeout(() => scrollToBlock(bi+1), 250); }
+    if (bi + 1 < blocks().length) { expanded[cur][bi+1] = true; next = bi + 1; }
   }
   render();
+  if (next !== null) setTimeout(() => scrollToBlock(next), 250);
+  else {
+    // mantém o painel aberto no passo que continua sob o mouse
+    const el = document.querySelector(`.item[data-b="${bi}"][data-i="${ii}"]`);
+    if (el && el.matches(':hover')) showPanel(bi, ii, el);
+  }
   const pill = document.getElementById('scorePill');
   pill.classList.add('bump'); setTimeout(() => pill.classList.remove('bump'), 200);
 }
@@ -466,6 +616,7 @@ function restart(){
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+window.addEventListener('resize', syncTopHeight);
 cur = location.hash === '#call2' ? 1 : 0;
 render();
 </script>
