@@ -10,6 +10,70 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../assets/hub.css"/>
 <link rel="stylesheet" href="../assets/guide.css"/>
+<style>
+  /* seletor de call */
+  .call-switch-wrap{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 20px;}
+  .call-switch{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .call-tab{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-md);padding:9px 12px;cursor:pointer;transition:border-color .15s,background .15s;}
+  .call-tab:hover{border-color:var(--border-strong);}
+  .call-tab.active{border-color:var(--call-color);background:var(--accent-soft-2);}
+  .call-tab .cn{width:30px;height:30px;border-radius:9px;background:var(--call-color);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-mono);}
+  .call-tab b{display:block;font-size:13px;font-weight:600;line-height:1.3;}
+  .call-tab span{display:block;font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);}
+  .call-tab .pct{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--text-tertiary);font-family:var(--font-mono);}
+  @media (max-width:640px){.call-tab b{font-size:12px;}.call-tab .pct{display:none;}}
+
+  /* resumo da call */
+  .call-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:22px 24px;margin-bottom:18px;position:relative;overflow:hidden;}
+  .call-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--call-color);}
+  .call-card h2{font-size:20px;margin:2px 0 4px;}
+  .call-card .dur{font-size:12px;font-weight:600;color:var(--text-secondary);font-family:var(--font-mono);}
+  .call-card .lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);margin:16px 0 6px;}
+  .call-card p{font-size:14px;line-height:1.6;color:var(--text);}
+  .call-card ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+  .call-card li{font-size:13.5px;line-height:1.5;color:var(--text);display:flex;gap:8px;}
+  .call-card li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--call-color);margin-top:7px;flex-shrink:0;}
+  .call-io{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:640px){.call-io{grid-template-columns:1fr;gap:0;}}
+  .timebar{display:flex;gap:3px;margin-top:6px;border-radius:8px;overflow:hidden;}
+  .timebar div{background:var(--call-color);opacity:.85;color:#fff;font-size:10.5px;font-weight:700;font-family:var(--font-mono);padding:6px 0;text-align:center;min-width:24px;cursor:pointer;}
+  .timebar div:nth-child(even){opacity:.6;}
+  .timebar-legend{font-size:11.5px;color:var(--text-tertiary);margin-top:6px;}
+
+  /* conteúdo extra dos blocos */
+  .phase-obj{padding:14px 24px 4px;font-size:13.5px;color:var(--text-secondary);line-height:1.55;}
+  .phase-min{display:inline-block;background:var(--surface-2);color:var(--text-secondary);font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:var(--radius-full);font-family:var(--font-mono);}
+  .sub-lbl{padding:12px 24px 0;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);}
+  .fala-wrap{padding:6px 24px 6px;}
+  .fala-box{border-radius:var(--radius-md);background:var(--text);padding:12px 16px;}
+  .fala-box .option-item{font-size:13.5px;}
+  .notes{padding:10px 24px 18px;display:flex;flex-direction:column;gap:8px;}
+  .note{font-size:13px;line-height:1.55;border-radius:var(--radius-md);padding:10px 12px;border:1px solid;}
+  .note.porta{background:var(--shop-green-soft);border-color:rgba(0,185,20,.35);color:#0B5A16;}
+  .note.risco{background:var(--warning-soft);border-color:#EED9AE;color:#7A5308;}
+  .note.sf{background:var(--accent-soft);border-color:#C9D3FF;color:var(--accent-strong);}
+  .note b{font-weight:700;}
+
+  /* cards de apoio */
+  .side-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:20px 22px;margin-bottom:14px;}
+  .side-card h3{font-size:16px;margin-bottom:4px;}
+  .side-card .s{font-size:12.5px;color:var(--text-secondary);font-weight:300;margin-bottom:12px;}
+  .side-card ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+  .side-card li{font-size:13.5px;line-height:1.5;display:flex;gap:8px;}
+  .side-card li::before{content:"✦";color:var(--accent);flex-shrink:0;}
+  .side-card .q{font-family:var(--font-assist);font-style:italic;font-size:14.5px;line-height:1.6;background:var(--surface-2);border-radius:var(--radius-md);padding:14px 16px;}
+  .personas{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media (max-width:640px){.personas{grid-template-columns:1fr;}}
+  .persona{background:var(--surface-2);border-radius:var(--radius-md);padding:12px 14px;}
+  .persona b{display:block;font-size:13px;margin-bottom:3px;}
+  .persona span{font-size:12.5px;color:var(--text-secondary);line-height:1.5;}
+  .rules{display:flex;flex-direction:column;gap:10px;}
+  .rule{border-left:3px solid var(--accent);padding:4px 0 4px 12px;}
+  .rule b{display:block;font-size:13.5px;margin-bottom:3px;}
+  .rule span{font-size:13px;color:var(--text-secondary);line-height:1.55;}
+  .rule.gold{border-left-color:var(--shop-green);}
+  [hidden]{display:none !important;}
+</style>
 <script src="../assets/hub.js"></script>
 <script>Hub.guard('../');</script>
 </head>
@@ -20,7 +84,7 @@
     <div class="wrap">
       <a class="brand" href="../guias/index.html" aria-label="Voltar aos guias">
         <img src="../assets/img/logo-suri-shop.png" alt="Suri Shop by TOTVS"/>
-        <div class="crumb"><div><div class="crumb-title">Guia de Reunião</div><div class="crumb-sub">Closer · Uso interno</div></div></div>
+        <div class="crumb"><div><div class="crumb-title">Guia de Reunião</div><div class="crumb-sub">Closer · Processo em 2 calls</div></div></div>
       </a>
       <div class="nav-actions">
         <a class="btn btn-ghost btn-sm hide-sm" href="../guias/index.html">← Guias</a>
@@ -29,13 +93,15 @@
     </div>
   </header>
 
+  <div class="call-switch-wrap"><div class="call-switch" id="callSwitch"></div></div>
+
   <div class="progress-bar-wrap">
     <div class="progress-steps" id="progressSteps"></div>
   </div>
 
   <div class="overall-score-wrap">
     <div class="overall-score-card">
-      <div class="overall-score-label">Progresso da reunião</div>
+      <div class="overall-score-label" id="overallLabel">Progresso da Call 1</div>
       <div class="overall-bar-bg"><div class="overall-bar-fill" id="overallFill" style="width:0%"></div></div>
       <div class="overall-score-num" id="overallNum">0%</div>
     </div>
@@ -44,604 +110,326 @@
 
 <main>
   <div class="motivation-banner">
-    <div class="motivation-quote">"As pessoas não compram o que você faz, elas compram por que você acredita no que faz." — Simon Sinek</div>
-    <div class="motivation-source">Inspirado em SPIN Selling, SPICED e técnicas modernas de vendas consultivas</div>
+    <div class="motivation-quote">"O modelo certo é o que garante tempo para diagnosticar bem e um momento próprio para pedir a venda, sem abrir espaço para o lead sumir."</div>
+    <div class="motivation-source">Processo de vendas em 2 calls · Atualizado em 02/12/2026</div>
   </div>
 
-  <div id="blocksContainer"></div>
-
-  <div id="alwaysCardWrap"></div>
-
-  <div class="finish-wrap" id="finishWrap">
-    <button class="btn-finish" onclick="showResult()">🏁 Finalizar reunião e ver pontuação</button>
+  <div id="guideArea">
+    <div id="callCard"></div>
+    <div id="blocksContainer"></div>
+    <div id="afterBlocks"></div>
+    <div class="finish-wrap" id="finishWrap">
+      <button class="btn-finish" onclick="showResult()" id="finishBtn">🏁 Finalizar a call e ver pontuação</button>
+    </div>
   </div>
 
   <div class="result-screen" id="resultScreen">
     <div class="result-card">
-      <div class="result-trophy" id="resultTrophy">🏆</div>
+      <div class="result-trophy">🏁</div>
       <div class="result-rank" id="resultRank">RESULTADO</div>
       <div class="result-score"><span id="resultScoreNum">0</span><span>%</span></div>
       <div class="result-message" id="resultMessage"></div>
       <div class="result-breakdown" id="resultBreakdown"></div>
       <div class="result-btns">
         <button class="btn-back" onclick="hideResult()">← Voltar ao guia</button>
-        <button class="btn-restart" onclick="restart()">↺ Nova reunião</button>
+        <button class="btn-restart" onclick="restart()">↺ Nova call</button>
       </div>
     </div>
   </div>
 </main>
 
 <script>
-// Autenticação: Hub.guard() no <head>
-
 // ─────────────────────────────────────────────
-// BLUEPRINT — cada item tem: text (ação) + options (2 alternativas de instrução)
-// A pontuação é normalizada pela soma dos pesos dos 5 blocos (90),
-// já que Comunicação e Técnica é lembrete e não pontua.
+// CONTEÚDO — fonte única: "Modelos de Condução de Call de Vendas"
+// (Suri × RD Station · Sales Enablement): processo em 2 calls.
+// Cada passo do passo a passo vira um item marcável; a pontuação de
+// cada call é a % de passos cumpridos.
 // ─────────────────────────────────────────────
-const BLOCKS = [
-  {
-    id: 1,
-    icon: "🎯",
-    title: "Abertura e Postura",
-    weight: 15,
-    color: "#4A54FF",
-    items: [
-      {
-        text: "Se identifique como especialista da Suri",
-        options: [
-          "Me chamo [nome], sou especialista da Suri.",
-          "Oi, aqui é o [nome], vou conduzir nossa conversa como especialista da Suri."
-        ]
-      },
-      {
-        text: "Agradeça a disponibilidade do lead",
-        options: [
-          "Antes de começar, obrigado por reservar esse tempo — sei que a agenda de vocês é corrida.",
-          "Valeu por topar essa conversa. Vamos aproveitar bem esse tempo."
-        ]
-      },
-      {
-        text: "Alinhe o tempo disponível para a reunião",
-        options: [
-          "Combinamos 30 minutos, certo? Consegue esse tempo hoje?",
-          "Quanto tempo você tem disponível agora? Quero respeitar sua agenda."
-        ]
-      },
-      {
-        text: "Alinhe expectativas e estrutura da reunião logo no início",
-        options: [
-          "Vou entender melhor o cenário de vocês, mostrar como a Suri se encaixa, e a gente fecha os detalhes pra dar andamento.",
-          "Minha ideia é: primeiro entender a situação de vocês hoje, depois mostrar a solução, e ao final definimos os próximos passos."
-        ]
-      }
-    ]
-  },
-  {
-    id: 2,
-    icon: "🔍",
-    title: "Diagnóstico",
-    weight: 20,
-    color: "#6B4EE6",
-    items: [
-      {
-        text: "Mencione ao menos uma informação trazida pelo SDR na qualificação",
-        options: [
-          "O [SDR] me passou que vocês têm alto volume de leads pelo Instagram — isso ainda é verdade?",
-          "Vi aqui que o gargalo de vocês é X. Continua sendo essa a prioridade?"
-        ]
-      },
-      {
-        text: "Investigue o papel e responsabilidade do lead na empresa",
-        options: [
-          "Qual é seu papel hoje na operação comercial da empresa?",
-          "Você é quem decide sobre esse tipo de ferramenta ou também envolve mais alguém?"
-        ]
-      },
-      {
-        text: "Demonstre entendimento do modelo de negócio do lead",
-        options: [
-          "No mercado de [segmento], é bem comum o gargalo estar em [característica do setor] — é algo que faz sentido pra vocês também?",
-          "Uma coisa que costuma acontecer em negócios de [segmento] é [dinâmica do setor]. Vocês sentem isso no dia a dia?"
-        ]
-      },
-      {
-        text: "Identifique o objetivo principal do lead com a solução",
-        options: [
-          "Se a Suri resolver um problema nos próximos 90 dias, qual seria o impacto mais importante pra você?",
-          "O que faria você dizer que essa implementação valeu a pena daqui a 3 meses?"
-        ]
-      },
-      {
-        text: "Explore impactos, consequências e ganhos esperados",
-        options: [
-          "Hoje, quanto vocês estimam que perdem em vendas por demora no atendimento?",
-          "Se isso continuar do jeito que está, qual o custo real pra operação nos próximos meses?"
-        ]
-      },
-      {
-        text: "Entenda a volumetria de contatos/clientes atendidos no WhatsApp (por dia ou mês)",
-        options: [
-          "Mais ou menos quantas conversas chegam no WhatsApp de vocês por dia?",
-          "Dá pra estimar quantos clientes diferentes vocês atendem por mês?"
-        ]
-      },
-      {
-        text: "Investigue orçamento disponível",
-        options: [
-          "Vocês já têm um orçamento definido pra esse tipo de solução, ou ainda estão validando?",
-          "Existe uma faixa de investimento que vocês têm em mente pra resolver isso?"
-        ]
-      }
-    ]
-  },
-  {
-    id: 3,
-    icon: "💡",
-    title: "Apresentação da Solução",
-    weight: 15,
-    color: "#000F9B",
-    items: [
-      {
-        text: "Gere autoridade mencionando o endosso da Suri",
-        options: [
-          "A Suri faz parte da TOTVS, a maior empresa de tecnologia do Brasil, e é especializada em IA para vendas e atendimento conversacional.",
-          "Somos parte da TOTVS, maior empresa de tecnologia do Brasil, e desenvolvemos IA aplicada a vendas e atendimento via WhatsApp."
-        ]
-      },
-      {
-        text: "Conecte as dores do lead à solução Suri antes de apresentar",
-        options: [
-          "Você mencionou [dor específica]. A Suri resolve exatamente isso automatizando [processo]. Deixa eu te mostrar.",
-          "Com base no que você me contou, vou focar em mostrar como resolvemos [dor], não em passar a plataforma inteira."
-        ]
-      },
-      {
-        text: "Apresente o produto com foco nas funcionalidades relevantes ao cenário do lead",
-        options: [
-          "Baseado no volume que você me passou, essa funcionalidade de [X] vai ser essencial pra vocês.",
-          "Já que vocês recebem [volume] de contatos, o recurso de [Y] resolve exatamente esse gargalo."
-        ]
-      },
-      {
-        text: "Seja convincente ao apresentar benefícios e implicações práticas",
-        options: [
-          "Na prática, isso significa que vocês deixam de perder vendas por demora, e ganham tempo da equipe.",
-          "O impacto direto disso é: menos tempo de resposta, mais conversão, sem aumentar a equipe."
-        ]
-      },
-      {
-        text: "Gere autoridade com dados, cases, clientes ou premiações",
-        options: [
-          "Temos mais de [X] clientes ativos e fomos reconhecidos com [prêmio/certificação]. Um cliente parecido com você, de [segmento], teve [resultado].",
-          "Hoje atendemos [X] empresas do seu segmento, e um dos cases mais recentes foi [resultado numérico] em [prazo]."
-        ]
-      },
-      {
-        text: "Confirme interesse e valide se a Suri atende as necessidades",
-        options: [
-          "Baseado em tudo que vimos, isso resolve o que você precisa?",
-          "Ficou claro como a Suri se encaixa no seu cenário, ou tem algo que ainda não ficou claro?"
-        ]
-      }
-    ]
-  },
-  {
-    id: 4,
-    icon: "💬",
-    title: "Negociação e Objeções",
-    weight: 15,
-    color: "#E3A008",
-    textColor: "#020519",
-    items: [
-      {
-        text: "Explique o processo de jornada de ativação/treinamento",
-        options: [
-          "A jornada de ativação/treinamento leva até 30 dias corridos, com 6 encontros com nosso time pra deixar tudo configurado.",
-          "Em até 30 dias vocês já estão operando — são 6 sessões durante a jornada de ativação/treinamento nesse período."
-        ]
-      },
-      {
-        text: "Explique de forma clara o conceito de contato/cliente atendido no mês",
-        options: [
-          "O plano é dimensionado pelo número de clientes atendidos no mês — cada cliente diferente que fala com vocês no WhatsApp durante o mês conta como 1 atendido.",
-          "Atendido é simples: é cada cliente ou contato diferente que vocês atendem no mês. É isso que dimensiona o plano."
-        ]
-      },
-      {
-        text: "Apresente valores, plano e formas de pagamento com segurança",
-        options: [
-          "O investimento no plano é R$ [X]/mês pra [Y] atendidos, e as mensagens da Meta entram à parte, pelo preço real dela — sem markup nosso. Você pode parcelar em até 12x no cartão ou fechar à vista com desconto.",
-          "Nosso plano de entrada é R$ [X] pra [Y] atendidos por mês. Aceita cartão parcelado ou boleto — qual funciona melhor pra vocês?"
-        ]
-      },
-      {
-        text: "Investigue o que está por trás da objeção antes de responder",
-        options: [
-          "O que exatamente te preocupa nessa objeção — é o valor em si ou o momento pra investir?",
-          "Antes de eu responder, me ajuda a entender: o que está pesando mais nessa decisão?"
-        ]
-      },
-      {
-        text: "Redirecione para o custo de não resolver o problema",
-        condition: "Apenas se houve objeção de preço",
-        options: [
-          "Entendo a preocupação com o valor. Mas quanto vocês já perderam esse mês por demora no atendimento?",
-          "Faz sentido pensar no investimento. Só que o custo de continuar sem resolver isso também é real — quanto isso representa hoje?"
-        ]
-      },
-      {
-        text: "Valide se as objeções foram resolvidas",
-        options: [
-          "Isso esclarece sua dúvida, ou ainda tem algo que te deixa inseguro?",
-          "Com essa explicação, você sente que faz sentido avançar?"
-        ]
-      },
-      {
-        text: "Use contrapartida clara (prazo ou condições)",
-        condition: "Apenas se houve desconto",
-        options: [
-          "Consigo esse desconto se fecharmos ainda hoje, ou se for num plano anual.",
-          "Esse valor especial vale se você confirmar até [prazo] ou optar pelo plano de [X] meses."
-        ]
-      }
-    ]
-  },
-  {
-    id: 5,
-    icon: "🏁",
-    title: "Fechamento e Próximos Passos",
-    weight: 25,
-    color: "#00B914",
-    items: [
-      {
-        text: "Peça a venda",
-        highlight: true,
-        options: [
-          "Com base em tudo que vimos, a gente consegue dar andamento hoje?",
-          "Podemos dar continuidade aos próximos passos do contrato pra iniciarmos a jornada de ativação/treinamento ainda essa semana?"
-        ]
-      },
-      {
-        text: "Não ofereça desconto sem o cliente pedir",
-        options: [
-          "Aguardar o lead trazer a objeção de preço antes de mencionar qualquer desconto.",
-          "Sustentar o valor cheio até que o lead explicitamente questione o investimento."
-        ]
-      },
-      {
-        text: "Ofereça o desconto em troca de um prazo ou condição",
-        condition: "Apenas se houve desconto",
-        options: [
-          "Consigo um desconto se fecharmos até [data] ou no plano anual.",
-          "Esse valor eu libero se for uma decisão hoje ou com um compromisso de [condição]."
-        ]
-      },
-      {
-        text: "Explique que o contrato tem 12 meses de duração",
-        options: [
-          "O contrato tem duração de 12 meses — é importante você já saber disso antes de fecharmos.",
-          "Só um detalhe importante: nosso contrato padrão é de 12 meses. Faz sentido pra vocês?"
-        ]
-      },
-      {
-        text: "Agende data e hora para novo contato",
-        condition: "Apenas se o fechamento não foi bem-sucedido na reunião",
-        options: [
-          "Vamos marcar um retorno pra [dia] às [hora] pra fechar os últimos detalhes?",
-          "Consigo te ligar [dia] de manhã pra darmos sequência? Fica bom?"
-        ]
-      }
-    ]
-  }
+const PERSONAS = [
+  ["Pedro · Diretor/Sócio", "Decisor econômico. Quer impacto financeiro e risco de implantação: leve business case e plano."],
+  ["Flávia · Gerente Digital", "Champion. Quer ver a compra completa no WhatsApp e como a equipe assume a conversa da IA."],
+  ["Carlos · Operações", "Usuário-chave. Quer ver a rotina da equipe, fluxos simples e o que muda no dia a dia."],
+  ["Lívia · Empreendedora", "Decide e opera. Quer simplicidade, implantação proporcional e preço transparente."],
+  ["Rafael · Growth", "Influenciador. Quer saber como medir conversa→pedido por origem e recuperar carrinho."],
+  ["Juliana · CX", "Pode vetar. Quer regras claras de transição IA→humano e qualidade da experiência."]
 ];
 
-// ─────────────────────────────────────────────
-// LEMBRETE PERMANENTE — não pontua, não tem checkbox. Vale para a reunião inteira.
-// ─────────────────────────────────────────────
-const REMINDERS = [
-  {
-    text: "Evite vícios de linguagem, jargões, clichês ou postura robótica",
-    options: [
-      "Falar de forma natural, sem repetir 'né', 'então', 'tipo assim' excessivamente.",
-      "Manter fluidez na fala, evitando parecer um script decorado."
-    ]
-  },
-  {
-    text: "Transmita bom humor, entusiasmo e segurança",
-    options: [
-      "Demonstrar energia genuína ao falar da solução, sem soar ansioso ou robótico.",
-      "Manter tom confiante e positivo durante toda a reunião, mesmo diante de objeções."
-    ]
-  },
-  {
-    text: "Mantenha o controle da condução da reunião, sem deixar o lead dominar nem monopolizar a conversa",
-    options: [
-      "Entendi seu ponto — deixa eu voltar pra esse tema que você trouxe daqui a pouco, porque agora quero fechar uma parte importante antes.",
-      "Boa pergunta. Antes de responder, deixa eu terminar de te mostrar esse ponto, porque isso vai esclarecer também o que você perguntou."
-    ]
-  }
+const O2 = {
+  sdr: "“Na próxima conversa, de 50 a 60 minutos, o [vendedor] vai aprofundar o cenário que você me contou e já te mostrar a plataforma funcionando no seu contexto. Se fizer sentido, vocês combinam ali mesmo uma segunda conversa, mais curta, de preferência para o dia seguinte, para apresentar a proposta com o investimento. Como a decisão envolve [decisor], vale ele participar já dessa primeira. Consegue trazê-lo?”",
+  calls: [
+    {title:"Call 1 · Diagnóstico + Apresentação da Solução", dur:"50 a 60 min", color:"var(--cyan)",
+     obj:"Diagnosticar a operação de vendas no WhatsApp seguindo o Framework de Avaliação, apresentar quem somos e demonstrar a Suri resolvendo as dores validadas. Sair com a Call 2 agendada com quem decide.",
+     entrada:["Template de Qualificação do SDR lido antes da call","Motivação, objetivo e problema já levantados pelo SDR","Decisor convidado (ou mapeado)"],
+     saida:["Call 2 agendada na hora: ideal no dia seguinte, no máximo em até 2 dias","Decisor confirmado na Call 2","Dores priorizadas e solução validadas pelo lead","Dados para o ROI e o COI levantados"],
+     blocks:[
+      {t:"Bloco 1 · Fundação: conexão e contexto", min:6, obj:"Passos 1 a 6 do Framework de Avaliação.",
+       passos:["1. Apresentação individual: gerar autoridade e credibilidade","2. Rapport: criar empatia, abertura e conexão","3. ACE: definir a estrutura da call e garantir o acordo","4. Validação da Qualificação: retomar os objetivos e problemas anotados pelo SDR, sem repetir perguntas; confirmar se já é cliente RD/TOTVS ou negocia via parceiro","5. Apresentação do lead: mapear o nível de influência e decisão","6. Modelo de negócio: entender a operação, os produtos e a persona"],
+       fala:["“Sou especialista em vendas pelo WhatsApp na Suri e ajudo varejistas do seu modelo de negócio a vender mais pelo canal.”","ACE: “Obrigado pelo tempo. Reservei uns 50 minutos, tudo bem? Vou fazer perguntas como numa consultoria e, se fizer sentido, te mostro a plataforma. Se tivermos a solução ideal, já agendamos uma conversa curta para a proposta. Combinado?”","“Pode me contar sobre seu papel na empresa e como se conecta com o tema? Tem outros sócios?”","“Me conta nas suas palavras o que vocês fazem e para quem vendem. Qual o ticket médio? Quais os produtos de maior destaque?”"],
+       porta:"Acordo da ACE: se fizer sentido, a Call 2 é marcada ao final.", risco:"Perda de engajamento: o combinado da próxima etapa começa na abertura, não no fim."},
+      {t:"Bloco 2 · Diagnóstico: a raiz do problema", min:12, obj:"Passos 7 a 9: sair da superficialidade e explorar as dores reais e suas consequências.",
+       passos:["7. Problemas e implicações: motivação, racional, urgência, consequência e linha do tempo","8. Prioridade: mensurar a urgência de forma explícita","9. Objetivo: onde quer chegar, quantificação (meta), cenário atual, motivação e timeline"],
+       fala:["Motivação: “Quais desafios te motivaram a buscar uma solução hoje?”","Racional: “Por que isso é um problema real para vocês?”","Urgência: “Por que resolver isso agora?”","Consequência: “O que acontece se esse problema não for resolvido?”","Linha do tempo: “Desde quando convivem com isso?”","Prioridade: “De 0 a 10, qual a prioridade para resolver isso? Existe um prazo?”","Objetivo: “Há uma meta? Onde estão hoje em relação a ela e em quanto tempo querem chegar lá?”"],
+       porta:"", risco:"Mudança de prioridade (18%): sem urgência e consequência claras, a decisão esfria."},
+      {t:"Bloco 3 · Raio-X da operação", min:7, obj:"Passos 10 a 13: entender a operação e levantar os números que sustentam o ROI e o COI.",
+       passos:["10. Marketing: canais digitais, volume e investimento (mídia, Click to WhatsApp), relacionamento com base atual e perdida, como medem campanhas","11. Modelo de atendimento: como funciona a venda hoje, canais, organização e produtividade do time, modelo ideal (o sonho)","12. Métricas: base de contatos, ticket médio, volume de conversas, tempo do primeiro contato, conversão conversa→pedido, carrinho abandonado, investimento em tráfego, tempo em tarefas manuais","13. Ferramentas: e-commerce, ERP/CRM, catálogo, pagamento e integrações existentes"],
+       fala:["“Quantas conversas chegam por mês e quantas viram pedido?”","“Quanto tempo leva a primeira resposta? E fora do horário comercial?”","“Que ferramentas usam hoje e existem integrações entre elas?”"],
+       porta:"", risco:"Preço (17%): sem números do cliente, o ROI e o COI viram promessa genérica.", sf:"Preencher o template de Avaliação com os dados do Raio-X."},
+      {t:"Resumo, impacto e necessidade de solução", min:5, obj:"Passos 14 a 16: escuta ativa, gargalos invisíveis e valor concreto da mudança.",
+       passos:["14. Resumo da conversa com as palavras do lead","15. Impacto e implicações: evidenciar os gargalos mapeados no Raio-X (base do COI)","16. Pergunta de necessidade de solução: o lead enxerga o valor concreto da mudança"],
+       fala:["“Resumindo: vocês enfrentam [problemas], o objetivo é [meta], as métricas indicam [oportunidades], usam [ferramentas] e o desejo é [sonho]. Entendi bem?”","“Qual o prejuízo a médio prazo? E quais os ganhos resolvendo isso nos próximos 3 meses?”","“Se a IA conduzisse a compra fora do horário, quantas vendas a mais vocês fariam?”","“Se o cliente pagasse dentro do próprio WhatsApp, quanto do abandono vocês recuperariam?”"],
+       porta:"", risco:""},
+      {t:"Prescrição e fechamento de portas inicial", min:4, obj:"Passo 17 da Avaliação + Passo 3 da Solução: conectar quem somos ao cenário e só avançar para a demo com compromisso.",
+       passos:["17. Prescrição / Elevator Pitch: [Quem somos: Suri, TOTVS e RD + Diferenciais + Como vamos resolver o problema mapeado]","Modelo de atendimento: implantação, onboarding, suporte e CS","Fechamento de portas inicial: confirmar prioridade, decisores e orçamento antes da demonstração"],
+       fala:["“Com base em tudo que me contou, o que vejo que pode ajudar é [Suri + diferenciais + como resolve].”","“O que você precisa ver hoje para aprovar essa solução?”","“Te mostrando todos esses pontos conforme o esperado, o que impede a gente de seguir na contratação?”"],
+       porta:"🔒 Fechamento de portas inicial: prioridade, decisores e orçamento. Só avance para a demo se o lead se comprometer com esse filtro.", risco:"Concorrente (11%): credibilidade do ecossistema e acompanhamento diferenciam."},
+      {t:"Demonstração focada no problema", min:15, obj:"Passos 4 e 5 da Solução: demo cirúrgica baseada na dor validada e o “sim técnico”.",
+       passos:["Demo cirúrgica: começar pela dor nº 1 validada","Mostrar a compra completa no WhatsApp: catálogo, carrinho, checkout e pagamento","Mostrar IA e vendedor juntos e a transição para o humano","Vincular cada funcionalidade a um ganho de receita; pausas para garantir compreensão","Evitar: tour genérico, funcionalidades irrelevantes e monólogo técnico","Adaptar a ênfase à persona presente (ver quadro abaixo)"],
+       fala:["“Você comentou que [dor]. Olha como isso fica aqui.”","“Com base no que vimos, essa solução atende à necessidade da sua operação e resolve o problema?”","“Faltou apresentar alguma coisa que você tinha expectativa de ver?”"],
+       porta:"🔒 Fechamento de portas da solução (fit técnico): o “sim técnico” antes de qualquer conversa sobre dinheiro.", risco:"Preço e concorrente: o lead precisa enxergar valor no contexto dele, não em recursos."},
+      {t:"Fechamento da Call 1", min:6, obj:"Passos 18 a 21: viabilidade financeira, decisores, fluxo de contratação e Call 2 no calendário.",
+       passos:["18. Validação de orçamento: viabilidade baseada no cenário, não na ferramenta","19. Alinhamento de próximos passos: agendar a Call 2 na hora, de preferência para o dia seguinte, no máximo em 2 dias","20. Processo decisório: envolver decisores e influenciadores na Call 2","21. Fluxo de contratação: processo legal, financeiro ou de compliance e autonomia para fechar","Combinar os dados que o lead confirma para o ROI e o COI"],
+       fala:["“Se eu apresentar um projeto que resolva esses problemas e atinja seus objetivos, como seria um investimento de X por mês? Qual orçamento já têm destinado para isso?”","“Quem mais precisa conhecer a solução e validar o investimento?”","“Uma vez decidido, qual o fluxo exato de contratação? Você tem autonomia para evoluir na contratação na próxima conversa?”","“Consegue amanhã às [hora]? Já te mando o convite agora.”"],
+       porta:"🔒 Micro-compromisso: data e participantes da Call 2 confirmados antes de desligar.", risco:"Perda de engajamento (41%): 49% das reuniões perdidas em outubro saíram sem próximo passo.", sf:"Registrar decisores, orçamento, fluxo e a Call 2 como compromisso na OPP."}
+     ]},
+    {title:"Call 2 · Apresentação de Proposta e Fechamento", dur:"30 a 40 min", color:"var(--orange)",
+     obj:"Retomar o cenário, fechar as portas da solução, provar o valor com ROI e COI e conduzir a decisão seguindo os passos do Framework de Solução.",
+     entrada:["Call 2 no dia seguinte à Call 1 (no máximo 2 dias)","Checklist de Ouro feito","ROI e COI montados com os dados do cliente","Proposta personalizada pronta","Decisor confirmado"],
+     saida:["Won ou Lost","Se a decisão depender de um último ponto: negociação agendada com data e condição clara","Nunca sair sem o próximo evento no calendário"],
+     blocks:[
+      {t:"Abertura com ACE + agenda", min:2, obj:"Passo 1 da Solução: estabelecer controle imediato.",
+       passos:["Agradecer o tempo","Confirmar o tempo disponível","Alinhar expectativas","Apresentar a agenda: retomada, dúvidas, retorno do investimento e proposta"],
+       fala:["“Hoje a ideia é retomar rapidamente o que vimos, tirar as dúvidas e te apresentar a proposta. Se fizer sentido, já saímos com a decisão. Pode ser?”"],
+       porta:"", risco:""},
+      {t:"Retomada e validação do cenário", min:4, obj:"Passo 2 da Solução: recapitular as dores para gerar empatia e validar o contexto atual.",
+       passos:["Recapitular dores, objetivo e impacto validados na Call 1","Perguntar se algo mudou desde ontem","Validar com o decisor, se ele não estava na Call 1"],
+       fala:["“Ontem você me disse que [dor] fazia vocês perderem [impacto]. Continua sendo a prioridade?”"],
+       porta:"", risco:"Mudança de prioridade: identificar aqui, não depois da proposta."},
+      {t:"Fechamento de portas inicial", min:3, obj:"Passo 3 da Solução: reconfirmar prioridade, decisores e orçamento.",
+       passos:["Prioridade: confirmar a urgência","Decisores: validar quem assina","Orçamento: garantir o budget mapeado"],
+       fala:["“Te apresentando o retorno e a proposta conforme o esperado, o que impede a gente de seguir na contratação?”"],
+       porta:"🔒 Fechamento de portas inicial: prioridade, decisores e orçamento.", risco:""},
+      {t:"Dúvidas e fechamento de portas da solução", min:6, obj:"Passo 5 da Solução: o “sim técnico” antes de falar de dinheiro.",
+       passos:["Tirar as dúvidas que surgiram depois da demonstração","Mostrar rapidamente algum ponto que ficou em aberto","Checar se outras pessoas envolvidas trouxeram dúvidas"],
+       fala:["Pergunta 0: “Faltou apresentar alguma coisa que você tinha expectativa de ver?”","Pergunta 1: “Com base no que foi apresentado, como você acredita que a nossa solução resolverá os desafios que você tem?”","Pergunta 2: “Você acredita que isso resolve seus problemas e é o que estava buscando neste momento?”"],
+       porta:"🔒 Fechamento de portas da solução. A regra: nunca fale de dinheiro ou retorno sem o cliente concordar que a solução funciona para a realidade dele.", risco:"Concorrente: dúvida não resolvida vira comparação."},
+      {t:"Apresentação do ROI e do COI", min:7, obj:"Passo 6 da Solução: a transição do “como funciona” para o “quanto traz de retorno” e “quanto custa não agir”.",
+       passos:["COI: o custo da inércia (vendas perdidas, carrinhos abandonados, tempo da equipe em tarefas manuais)","ROI: projeção de ganhos, redução de custos e payback, com premissas do cliente","Cenário atual x cenário projetado","Sem prometer números de outros clientes: premissas explícitas e validadas"],
+       fala:["“Hoje, com [conversas] por mês e [taxa] de conversão, vocês deixam de vender cerca de [valor] por mês. Esse é o custo de manter como está.”","“Faturamento desejado ÷ ticket médio = [n] vendas necessárias. Com a Suri, o cenário projetado é [x].”"],
+       porta:"", risco:"Preço (17%): o investimento só aparece depois que o valor foi aceito."},
+      {t:"Fechamento de portas do ROI e do COI", min:3, obj:"Passo 7 da Solução: o compromisso financeiro antes do preço.",
+       passos:["Validar a projeção de ganhos e o custo de não agir","Se o cliente não validar agora, ele usará “falta de valor” como objeção de preço no próximo passo"],
+       fala:["“Vocês concordam com esta projeção de ganhos? Os números fazem sentido para a realidade do negócio?”","“Faz sentido para vocês que continuar como está custa [COI] por mês?”"],
+       porta:"🔒 Fechamento de portas do ROI e do COI: o cliente concorda que a solução se paga antes de ver a proposta.", risco:""},
+      {t:"Apresentação da proposta", min:5, obj:"Passo 8 da Solução: escopo e investimento.",
+       passos:["Apresentação clara do que está incluído e do investimento","Contrato e condições","Com prioridade, fit técnico e valor financeiro garantidos, a proposta vira uma formalidade lógica: o foco é o fluxo de caixa, não mais o valor"],
+       fala:["“Com base no que você me trouxe, o plano que faz sentido é [plano], porque resolve [dor 1] e [dor 2].”"],
+       porta:"", risco:""},
+      {t:"Próximos passos e condução para o fechamento", min:8, obj:"Passo 9 da Solução (o check-mate) + contorno de objeções. É o bloco mais fraco hoje (nota 5,5) e o que mais decide.",
+       passos:["Pedido direto da venda","Objeção: contorno em 7 passos (respirar/agradecer, isolar 1 a 1, entender a fundo, empatia, questionar, argumentar com exemplos, confirmar e avançar)","Negociar com troca: toda concessão pede uma contrapartida","Plano de ação: quem faz o quê, até quando e qual o próximo marco (assinatura, envio de contrato, alinhamento técnico)","Regra de ouro: nunca encerrar sem o próximo evento agendado"],
+       fala:["“Tudo o que vimos faz sentido para você? Dá para fecharmos agora?”","“Existe algum outro ponto que precisaria ser abordado antes de formalizarmos?”","“Com este plano, você se sente confortável em avançar?”"],
+       porta:"🔒 Check-mate: Won, Lost ou próximo marco com data no calendário.", risco:"Com nota de fechamento 6,5+, o ganho é de 60%. Abaixo de 4,5, cai para 5%.", sf:"Registrar Won ou Lost (com motivo) e a próxima atividade, se houver."}
+     ]}
+  ],
+  between:["A Call 2 acontece no dia seguinte, no máximo em até 2 dias, para o lead não esfriar","Enviar no mesmo dia o resumo da Call 1 (dores, objetivo, próximos passos e convite da Call 2)","Pós-call (Framework de Avaliação): contexto do segmento e desafios, casos de uso prioritários e storytelling do custo da inércia (COI)","Matemática do fechamento: faturamento desejado ÷ ticket médio = nº de vendas necessárias; potencial = faturamento adicional ÷ investimento; cenário atual x projetado","Checklist de Ouro: decisores reais, necessidade e urgência validadas, objeções mapeadas e fluxo de assinatura conhecido","Confirmar a Call 2 pela manhã do dia da reunião"]
+};
+
+
+// Regras de condução (do mesmo material)
+const RULES = [
+  ["Padrão", "Processo em 2 calls para todas as oportunidades do Core PME e de expansão."],
+  ["Acelerar para 1 call", "O vendedor pode apresentar a proposta ainda na Call 1 somente se os quatro critérios estiverem presentes: Decisor econômico na call · Urgência declarada pelo lead · Orçamento validado (passo 18) · Portas da solução fechadas em todas as dores"],
 ];
+const GOLDEN = "Nenhuma call termina sem o próximo passo agendado no calendário do lead, com data, horário e participantes.";
+
+const CALL_COLORS = ['#4A54FF', '#E0731A'];
+const CALL_SHORT = ['Diagnóstico + Solução', 'Proposta e Fechamento'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ── STATE ──
-let checked = BLOCKS.map(b => new Array(b.items.length).fill(false));
-let notApplicable = BLOCKS.map(b => new Array(b.items.length).fill(false));
-let expanded = BLOCKS.map((b, i) => i === 0);
-let alwaysExpanded = false;
-const TOTAL_WEIGHT = BLOCKS.reduce((s, b) => s + b.weight, 0); // 90 — normaliza pra 100%
+const CALLS = O2.calls;
+let cur = 0;
+let checked = CALLS.map(c => c.blocks.map(b => new Array(b.passos.length).fill(false)));
+let expanded = CALLS.map(c => c.blocks.map((b, i) => i === 0));
+let showingResult = false;
 
-function totalItems() { return BLOCKS.reduce((s,b) => s + b.items.length, 0); }
-function isDone(bi, ii) { return checked[bi][ii] || notApplicable[bi][ii]; }
-function blockChecked(bi) { return checked[bi].filter((v,ii) => isDone(bi,ii)).length; }
-
-function weightedScore() {
-  let score = 0;
-  BLOCKS.forEach((b, bi) => {
-    const frac = b.items.length ? blockChecked(bi) / b.items.length : 0;
-    score += frac * b.weight;
-  });
-  return (score / TOTAL_WEIGHT) * 100; // normalizado 0-100
+const blocks = () => CALLS[cur].blocks;
+const blockChecked = (ci, bi) => checked[ci][bi].filter(Boolean).length;
+function callScore(ci){
+  const tot = CALLS[ci].blocks.reduce((s,b) => s + b.passos.length, 0);
+  const done = CALLS[ci].blocks.reduce((s,b,bi) => s + blockChecked(ci,bi), 0);
+  return tot ? Math.round(done / tot * 100) : 0;
 }
 
-function render() {
-  renderProgressSteps();
-  renderBlocks();
-  renderAlwaysCard();
-  updateScore();
+function render(){
+  document.documentElement.style.setProperty('--call-color', CALL_COLORS[cur]);
+  renderSwitch(); renderProgressSteps(); renderCallCard(); renderBlocks(); renderAfter(); updateScore();
 }
 
-function renderProgressSteps() {
-  const wrap = document.getElementById('progressSteps').closest('.progress-bar-wrap');
-  if (BLOCKS.length <= 1) { if (wrap) wrap.style.display = 'none'; return; }
-  if (wrap) wrap.style.display = '';
-  const el = document.getElementById('progressSteps');
-  el.innerHTML = BLOCKS.map((b, i) => {
-    const complete = blockChecked(i) === b.items.length;
-    const cls = complete ? 'complete' : '';
-    return `<div class="step-tab ${cls}" onclick="jumpToBlock(${i})">
+function renderSwitch(){
+  document.getElementById('callSwitch').innerHTML = CALLS.map((c,ci) => `
+    <button class="call-tab ${ci===cur?'active':''}" style="--call-color:${CALL_COLORS[ci]}" onclick="setCall(${ci})">
+      <div class="cn">${ci+1}</div>
+      <div><b>Call ${ci+1} · ${CALL_SHORT[ci]}</b><span>⏱ ${esc(c.dur)}</span></div>
+      <div class="pct">${callScore(ci)}%</div>
+    </button>`).join('');
+}
+
+function renderProgressSteps(){
+  document.getElementById('progressSteps').innerHTML = blocks().map((b,i) => {
+    const complete = blockChecked(cur,i) === b.passos.length;
+    return `<div class="step-tab ${complete?'complete':''}" onclick="jumpToBlock(${i})">
       <div class="step-num">${complete ? '✓' : (i+1)}</div>
-      <div class="step-label">${b.title}</div>
+      <div class="step-label">${esc(b.t.replace(/^Bloco \d+ · /,''))}</div>
     </div>`;
   }).join('');
 }
 
-function renderBlocks() {
-  const container = document.getElementById('blocksContainer');
+function renderCallCard(){
+  const c = CALLS[cur];
+  const tot = c.blocks.reduce((s,b) => s + b.min, 0);
+  document.getElementById('callCard').innerHTML = `<div class="call-card">
+    <div class="phase-tag">Reunião ${cur+1} de 2</div>
+    <h2>${esc(c.title)}</h2>
+    <div class="dur">⏱ ${esc(c.dur)}</div>
+    <div class="lbl">Objetivo</div><p>${esc(c.obj)}</p>
+    <div class="call-io">
+      <div><div class="lbl">Para começar</div><ul>${c.entrada.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div><div class="lbl">Critério de saída</div><ul>${c.saida.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    </div>
+    <div class="lbl">Tempo por bloco</div>
+    <div class="timebar">${c.blocks.map((b,i)=>`<div style="flex:${b.min}" title="${esc(b.t)} · ${b.min} min" onclick="jumpToBlock(${i})">${b.min}′</div>`).join('')}</div>
+    <div class="timebar-legend">${tot} min somando os blocos · clique num trecho para ir ao bloco</div>
+  </div>`;
+}
 
-  container.innerHTML = BLOCKS.map((b, bi) => {
-    const textColor = b.textColor || '#ffffff';
-    const count = blockChecked(bi);
-    const total = b.items.length;
-    const pct = Math.round((count/total)*100);
-    const complete = count === total;
-
-    const itemsHTML = b.items.map((item, ii) => {
-      const key = `${bi}-${ii}`;
-      const isChecked = checked[bi][ii];
-      const isNA = notApplicable[bi][ii];
-      const checkedCls = isChecked ? ' checked' : '';
-      const naCls = isNA ? ' na' : '';
-      const highlightCls = item.highlight ? ' item-highlight' : '';
-
-      const optsHTML = item.options.map((opt, oi) =>
-        `<div class="option-item"><span class="option-letter">${String.fromCharCode(65+oi)}</span>${opt}</div>`
-      ).join('');
-
-      const naToggleHTML = item.condition ? `<div class="item-na-toggle${isNA ? ' active' : ''}" onclick="toggleNA(event,${bi},${ii})">
-          <div class="item-na-box">
-            <svg class="item-na-svg" width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-          </div>
-          <span>Não se aplica — contar automaticamente</span>
-        </div>` : '';
-
-      return `<div class="item${checkedCls}${naCls}${highlightCls}" onclick="toggleCheck(${bi},${ii})">
-        <div class="item-checkbox">
-          <svg class="item-check-svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="item-content">
-          <div class="item-text">${item.text}</div>
-          ${item.condition ? `<div class="item-condition">${item.condition}</div>` : ''}
-          ${naToggleHTML}
-          <button class="instr-toggle" onclick="toggleInstr(event,'instr-${key}',this)">
-            <span class="instr-arrow">▶</span> ver instrução
-          </button>
-          <div class="instr-box" id="instr-${key}">${optsHTML}</div>
-        </div>
-      </div>`;
-    }).join('');
-
-    return `<div class="phase-card ${complete ? 'complete' : ''} ${expanded[bi] ? 'expanded' : ''}" id="block-${bi}" style="--phase-color:${b.color}">
+function renderBlocks(){
+  const color = CALL_COLORS[cur];
+  document.getElementById('blocksContainer').innerHTML = blocks().map((b,bi) => {
+    const count = blockChecked(cur,bi), total = b.passos.length;
+    const pct = Math.round(count/total*100), complete = count === total;
+    const items = b.passos.map((p,ii) => `<div class="item ${checked[cur][bi][ii]?'checked':''}" onclick="toggleCheck(${bi},${ii})">
+        <div class="item-checkbox"><svg class="item-check-svg" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="item-content"><div class="item-text">${esc(p)}</div></div>
+      </div>`).join('');
+    const falas = b.fala.length ? `<div class="sub-lbl">Perguntas e falas-guia</div>
+      <div class="fala-wrap"><div class="fala-box">${b.fala.map((f,fi)=>`<div class="option-item"><span class="option-letter">${fi+1}</span>${esc(f)}</div>`).join('')}</div></div>` : '';
+    const notes = (b.porta||b.risco||b.sf) ? `<div class="notes">
+      ${b.porta ? `<div class="note porta">${esc(b.porta)}</div>` : ''}
+      ${b.risco ? `<div class="note risco"><b>⚠️ Previne:</b> ${esc(b.risco)}</div>` : ''}
+      ${b.sf ? `<div class="note sf"><b>☁️ Salesforce:</b> ${esc(b.sf)}</div>` : ''}
+    </div>` : '';
+    return `<div class="phase-card ${complete?'complete':''} ${expanded[cur][bi]?'expanded':''}" id="block-${bi}" style="--phase-color:${color}">
       <div class="phase-header" onclick="togglePhase(${bi})">
-        <div class="phase-badge" style="background:${b.color};color:${textColor}">
-          ${b.icon}
-          <div class="phase-check">✓</div>
-        </div>
+        <div class="phase-badge" style="background:${color}">${bi+1}<div class="phase-check">✓</div></div>
         <div class="phase-info">
-          <div class="phase-tag">${BLOCKS.length > 1 ? 'Fase ' + (bi+1) : 'Scorecard'}</div>
-          <div class="phase-name">${b.title} <span class="phase-weight-badge">${b.weight}%</span></div>
+          <div class="phase-tag">Call ${cur+1} · Bloco ${bi+1} de ${blocks().length}</div>
+          <div class="phase-name">${esc(b.t)} <span class="phase-min">${b.min} min</span></div>
           <div class="phase-progress-row">
-            <div class="phase-bar-bg"><div class="phase-bar-fill" style="width:${pct}%;background:${b.color}"></div></div>
+            <div class="phase-bar-bg"><div class="phase-bar-fill" style="width:${pct}%;background:${color}"></div></div>
             <div class="phase-count">${count}/${total}</div>
           </div>
         </div>
         <div class="phase-arrow">▶</div>
       </div>
       <div class="phase-body">
-        <div class="item-list">${itemsHTML}</div>
+        <div class="phase-obj">${esc(b.obj)}</div>
+        <div class="sub-lbl">Passo a passo</div>
+        <div class="item-list">${items}</div>
+        ${falas}
+        ${notes}
       </div>
     </div>`;
   }).join('');
 }
 
-function renderAlwaysCard() {
-  const wrap = document.getElementById('alwaysCardWrap');
-  const itemsHTML = REMINDERS.map((r, ri) => {
-    const optsHTML = r.options.map((opt, oi) =>
-      `<div class="option-item"><span class="option-letter">${String.fromCharCode(65+oi)}</span>${opt}</div>`
-    ).join('');
-    return `<div class="always-item">
-      <div class="always-item-text">${r.text}</div>
-      <button class="always-toggle" onclick="toggleAlwaysInstr(event,'always-instr-${ri}',this)">
-        <span class="instr-arrow">▶</span> ver instrução
-      </button>
-      <div class="always-instr-box" id="always-instr-${ri}">${optsHTML}</div>
-    </div>`;
-  }).join('');
-
-  wrap.innerHTML = `<div class="always-card ${alwaysExpanded ? 'expanded' : ''}">
-    <div class="always-header" onclick="toggleAlwaysCard()">
-      <div class="always-badge">💬</div>
-      <div class="always-info">
-        <div class="always-tag">Lembrete <span class="always-pill">SEMPRE VÁLIDO</span></div>
-        <div class="always-name">Comunicação e Técnica</div>
-        <div class="always-sub">Vale para a reunião inteira — não pontua, é orientação de postura</div>
-      </div>
-      <div class="always-arrow">▶</div>
-    </div>
-    <div class="always-body">${itemsHTML}</div>
-  </div>`;
-}
-
-function toggleAlwaysCard() {
-  alwaysExpanded = !alwaysExpanded;
-  renderAlwaysCard();
-}
-
-function toggleAlwaysInstr(e, id, btn) {
-  e.stopPropagation();
-  const box = document.getElementById(id);
-  box.classList.toggle('open');
-  btn.classList.toggle('open');
-}
-
-function scrollToBlock(bi) {
-  const el = document.getElementById('block-' + bi);
-  const headerEl = document.querySelector('.top-fixed');
-  if (!el || !headerEl) return;
-  const headerHeight = headerEl.offsetHeight;
-  const rect = el.getBoundingClientRect();
-  const targetY = window.scrollY + rect.top - headerHeight - 14;
-  window.scrollTo({ top: Math.max(targetY, 0), behavior: 'smooth' });
-}
-
-function togglePhase(bi) {
-  const opening = !expanded[bi];
-  if (opening) {
-    expanded = expanded.map((v, i) => i === bi);
-  } else {
-    expanded[bi] = false;
+function renderAfter(){
+  const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+  let html = '';
+  if (cur === 0) {
+    html += `<div class="side-card"><h3>🤝 Passagem de bastão do SDR</h3>
+      <div class="s">Como o SDR apresenta a próxima reunião</div>
+      <div class="q">${esc(O2.sdr)}</div></div>`;
   }
+  html += `<div class="side-card"><h3>↔ Entre uma call e outra</h3>
+    <div class="s">Da Call 1 para a Call 2</div><ul>${li(O2.between)}</ul></div>`;
+  html += `<div class="side-card"><h3>👥 Adapte a demonstração, o ROI e o COI à persona presente</h3>
+    <div class="personas" style="margin-top:12px">${PERSONAS.map(p => `<div class="persona"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div></div>`;
+  html += `<div class="side-card"><h3>📏 Regras de condução</h3>
+    <div class="rules" style="margin-top:12px">${RULES.map(r => `<div class="rule"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}
+    <div class="rule gold"><b>Regra de ouro</b><span>${esc(GOLDEN)}</span></div></div></div>`;
+  document.getElementById('afterBlocks').innerHTML = html;
+  document.getElementById('finishBtn').textContent = `🏁 Finalizar a Call ${cur+1} e ver pontuação`;
+}
+
+function updateScore(){
+  const pct = callScore(cur);
+  document.getElementById('scoreText').textContent = `Call ${cur+1} · ${pct}%`;
+  document.getElementById('overallFill').style.width = pct + '%';
+  document.getElementById('overallNum').textContent = pct + '%';
+  document.getElementById('overallLabel').textContent = `Progresso da Call ${cur+1}`;
+}
+
+function setCall(ci){
+  if (showingResult) hideResult();
+  cur = ci;
+  if (location.hash !== '#call' + (ci+1)) history.replaceState(null, '', '#call' + (ci+1));
   render();
-  if (opening) {
-    setTimeout(() => scrollToBlock(bi), 50);
-  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function jumpToBlock(bi) {
-  expanded = expanded.map((v, i) => i === bi);
+function scrollToBlock(bi){
+  const el = document.getElementById('block-' + bi), head = document.querySelector('.top-fixed');
+  if (!el || !head) return;
+  window.scrollTo({ top: Math.max(window.scrollY + el.getBoundingClientRect().top - head.offsetHeight - 14, 0), behavior: 'smooth' });
+}
+function togglePhase(bi){
+  const opening = !expanded[cur][bi];
+  expanded[cur] = expanded[cur].map((v,i) => opening ? i === bi : (i === bi ? false : v));
+  render();
+  if (opening) setTimeout(() => scrollToBlock(bi), 50);
+}
+function jumpToBlock(bi){
+  expanded[cur] = expanded[cur].map((v,i) => i === bi);
   render();
   setTimeout(() => scrollToBlock(bi), 50);
 }
-
-function maybeAutoAdvance(bi) {
-  const b = BLOCKS[bi];
-  const complete = blockChecked(bi) === b.items.length;
-  if (!complete) return;
-  expanded[bi] = false;
-  const next = bi + 1;
-  if (next < BLOCKS.length) {
-    expanded[next] = true;
-    setTimeout(() => scrollToBlock(next), 250);
+function toggleCheck(bi, ii){
+  checked[cur][bi][ii] = !checked[cur][bi][ii];
+  const b = blocks()[bi];
+  if (blockChecked(cur,bi) === b.passos.length) {
+    expanded[cur][bi] = false;
+    if (bi + 1 < blocks().length) { expanded[cur][bi+1] = true; setTimeout(() => scrollToBlock(bi+1), 250); }
   }
-}
-
-function toggleCheck(bi, ii) {
-  checked[bi][ii] = !checked[bi][ii];
-  if (checked[bi][ii]) notApplicable[bi][ii] = false;
-  maybeAutoAdvance(bi);
   render();
   const pill = document.getElementById('scorePill');
-  pill.classList.add('bump');
-  setTimeout(() => pill.classList.remove('bump'), 200);
+  pill.classList.add('bump'); setTimeout(() => pill.classList.remove('bump'), 200);
 }
 
-function toggleNA(e, bi, ii) {
-  e.stopPropagation();
-  notApplicable[bi][ii] = !notApplicable[bi][ii];
-  if (notApplicable[bi][ii]) checked[bi][ii] = false;
-  maybeAutoAdvance(bi);
-  render();
-  const pill = document.getElementById('scorePill');
-  pill.classList.add('bump');
-  setTimeout(() => pill.classList.remove('bump'), 200);
-}
-
-function toggleInstr(e, id, btn) {
-  e.stopPropagation();
-  const box = document.getElementById(id);
-  box.classList.toggle('open');
-  btn.classList.toggle('open');
-}
-
-function updateScore() {
-  const pct = Math.round(weightedScore());
-  document.getElementById('scoreText').textContent = `${pct}%`;
-  document.getElementById('overallFill').style.width = pct + '%';
-  document.getElementById('overallNum').textContent = pct + '%';
-}
-
-function showResult() {
-  const pct = Math.round(weightedScore());
-
-  let rank, trophy, message;
-  if (pct >= 90) { rank = 'Excelente'; trophy = '🏆'; message = 'Reunião completa! Execução no mais alto nível.'; }
-  else if (pct >= 70) { rank = 'Muito bem'; trophy = '🥈'; message = 'Ótima condução — só faltaram alguns detalhes.'; }
-  else if (pct >= 40) { rank = 'Bom progresso'; trophy = '🥉'; message = 'Vários pontos cumpridos, mas dá pra ir além.'; }
-  else { rank = 'Em construção'; trophy = '🚀'; message = 'Ainda no começo — use o guia como apoio na próxima.'; }
-
-  document.getElementById('resultTrophy').textContent = trophy;
-  document.getElementById('resultRank').textContent = rank;
+function showResult(){
+  const pct = callScore(cur);
+  document.getElementById('resultRank').textContent = `Resultado · Call ${cur+1}`;
   document.getElementById('resultScoreNum').textContent = pct;
-  document.getElementById('resultMessage').textContent = message;
-
-  const rows = BLOCKS.map((b, bi) => {
-    const c = blockChecked(bi);
-    const frac = b.items.length ? c / b.items.length : 0;
-    const earned = ((frac * b.weight / TOTAL_WEIGHT) * 100).toFixed(1);
-    return `<div class="result-row">
-      <div class="result-row-name">${b.icon} ${b.title} <span class="phase-weight-badge">${b.weight}%</span></div>
-      <div class="result-row-score">${earned}%</div>
-    </div>`;
-  });
-  document.getElementById('resultBreakdown').innerHTML = rows.join('');
-
-  document.getElementById('blocksContainer').style.display = 'none';
-  document.getElementById('alwaysCardWrap').style.display = 'none';
-  document.getElementById('finishWrap').style.display = 'none';
+  document.getElementById('resultMessage').textContent = `% de passos cumpridos em ${CALLS[cur].title}`;
+  document.getElementById('resultBreakdown').innerHTML = blocks().map((b,bi) =>
+    `<div class="result-row"><div class="result-row-name">${bi+1}. ${esc(b.t)}</div><div class="result-row-score">${blockChecked(cur,bi)}/${b.passos.length}</div></div>`).join('');
+  document.getElementById('guideArea').style.display = 'none';
   document.getElementById('resultScreen').classList.add('visible');
+  showingResult = true;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-function hideResult() {
+function hideResult(){
   document.getElementById('resultScreen').classList.remove('visible');
-  document.getElementById('blocksContainer').style.display = '';
-  document.getElementById('alwaysCardWrap').style.display = '';
-  document.getElementById('finishWrap').style.display = '';
+  document.getElementById('guideArea').style.display = '';
+  showingResult = false;
 }
-
-function restart() {
-  checked = BLOCKS.map(b => new Array(b.items.length).fill(false));
-  notApplicable = BLOCKS.map(b => new Array(b.items.length).fill(false));
-  expanded = BLOCKS.map((b, i) => i === 0);
-  alwaysExpanded = false;
-  hideResult();
-  render();
+function restart(){
+  checked[cur] = CALLS[cur].blocks.map(b => new Array(b.passos.length).fill(false));
+  expanded[cur] = CALLS[cur].blocks.map((b,i) => i === 0);
+  hideResult(); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-
+cur = location.hash === '#call2' ? 1 : 0;
 render();
 </script>
 </body>
