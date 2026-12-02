@@ -13,7 +13,8 @@ assets/guide.css         Componentes dos guias gamificados (Closer/SDR)
 assets/hub.js            Sessão/login, guard das páginas internas, pill do usuário
 assets/img/              Logo, favicon e banner
 guias/                   Escolha entre Closer e SDR
-closer/  sdr/            Guias gamificados com scorecard
+closer/                  Guia do Closer: processo de vendas em 2 calls (Call 1 e Call 2)
+sdr/                     Guia gamificado do SDR com scorecard
 playbook/                Playbook comercial
 proposta/                Gerador de proposta, impacto da cobrança e ROI
 meta/                    Nova precificação da Meta + matriz de objeções
