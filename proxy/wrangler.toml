@@ -1,0 +1,4 @@
+name = "suri-salesbud"
+main = "salesbud-worker.js"
+compatibility_date = "2026-11-01"
+# Segredos e listas: wrangler secret put SALESBUD_CLIENT_ID (etc.). Ver o topo de salesbud-worker.js.

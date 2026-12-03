@@ -26,6 +26,12 @@
       return (s && s.email) || '';
     },
 
+    /* ID token do Google do último login (o proxy da Salesbud troca por uma sessão própria). */
+    idToken: function () {
+      var s = read();
+      return (s && s.idToken) || null;
+    },
+
     /* true se o e-mail é de um domínio permitido (ex.: nome@rdstation.com) */
     isAllowedEmail: function (email) {
       var m = /^[^@\s]+@([^@\s]+)$/.exec(String(email || '').trim().toLowerCase());
@@ -52,7 +58,8 @@
       if (!p.email_verified || !Hub.isAllowedEmail(email) || !hdOk) return { ok: false, reason: 'domain', email: email };
       try {
         localStorage.setItem(SESSION_KEY, JSON.stringify({
-          ok: true, ts: Date.now(), email: email, via: 'google', name: p.name || '', picture: p.picture || ''
+          ok: true, ts: Date.now(), email: email, via: 'google', name: p.name || '', picture: p.picture || '',
+          idToken: credential
         }));
       } catch (e) {}
       return { ok: true, email: email };

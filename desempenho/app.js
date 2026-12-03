@@ -6,15 +6,14 @@
  * Parâmetros de URL (deep link / demo):
  *   ?g=week|month|quarter|year   granularidade
  *   &d=2026-08-01                data dentro do período
- *   &closer=c-ana                closer (visão gestor)
+ *   &closer=email                closer (visão gestor)
  *   &demo=vazio|erro             simula os estados vazio e de erro
  */
 import { createCloserMetrics } from './lib/use-closer-metrics.js';
 import { createProvider } from './data/index.js';
-import { TARGET_SCORE, SCORE_WEIGHTS, DIMENSIONS, RECENT_PAGE_SIZE } from './lib/config.js';
+import { TARGET_SCORE, RECENT_PAGE_SIZE } from './lib/config.js';
 import { GRANULARITY_LABELS } from './lib/periods.js';
 import { fmtScore, fmtDelta, fmtDeltaPct, fmtPct, fmtPp, fmtDateTimeShort, plural } from './lib/format.js';
-import { computeDimensionScore } from './lib/scoring.js';
 import { h, renderTrendChart, renderSparkline, renderRing, bindTip, hideTip } from './lib/charts.js';
 
 /** @typedef {import('./lib/types.js').Granularity} Granularity */
@@ -28,13 +27,9 @@ import { h, renderTrendChart, renderSparkline, renderRing, bindTip, hideTip } fr
 /** @type {{ email: () => string }} */
 const Hub = /** @type {any} */ (window).Hub;
 
-const COLORS = { final: '#4A54FF', ai: '#D0661A', human: '#17968F', bands: ['#9EA6FF', '#6C75FF', '#3540E0', '#000F9B'] };
+const COLORS = { main: '#4A54FF', team: '#17968F', bands: ['#9EA6FF', '#6C75FF', '#3540E0', '#000F9B'] };
 /** @type {TrendSeries[]} */
-const SERIES = [
-  { key: 'final', label: 'Nota final', color: COLORS.final, area: true, primary: true },
-  { key: 'ai', label: 'IA', color: COLORS.ai },
-  { key: 'human', label: 'Humana', color: COLORS.human },
-];
+const SERIES = [{ key: 'average', label: 'Nota da IA', color: COLORS.main, area: true, primary: true }];
 
 const params = new URLSearchParams(location.search);
 /** @type {Granularity[]} */
@@ -46,7 +41,7 @@ const anchor = dParam && /^\d{4}-\d{2}-\d{2}$/.test(dParam)
   ? new Date(Number(dParam.slice(0, 4)), Number(dParam.slice(5, 7)) - 1, Number(dParam.slice(8, 10)))
   : undefined;
 
-const email = (Hub?.email() || 'seu.email@suri.ai').toLowerCase();
+const email = (Hub?.email() || 'seu.email@rdstation.com').toLowerCase();
 const provider = createProvider({ email, scenario: demo === 'vazio' || demo === 'erro' ? demo : 'normal' });
 const metrics = createCloserMetrics({
   provider,
@@ -56,8 +51,6 @@ const metrics = createCloserMetrics({
 
 /** Estado só de UI (não afeta os cálculos). */
 const ui = {
-  /** @type {Record<'final' | 'ai' | 'human', boolean>} */
-  visible: { final: true, ai: true, human: true },
   /** @type {'all' | 'below' | 'pending'} */
   listFilter: 'all',
   listLimit: RECENT_PAGE_SIZE,
@@ -86,20 +79,21 @@ const SCORE_STATUS = { ok: ['✓', 'Na meta'], near: ['•', 'Perto da meta'], l
 
 /** @param {ScoredMeeting} m */
 function scoreBadge(m) {
-  const s = m.score;
-  const cls = scoreClass(s?.value);
+  const cls = scoreClass(m.score);
   const el = h('span', `score-badge ${cls}`);
-  if (!s) {
-    el.textContent = m.status === 'realizada' ? 'Em avaliação' : m.status === 'no_show' ? 'No-show' : 'Cancelada';
+  if (m.score === null) {
+    el.textContent = m.noShow ? 'No-show' : m.evaluationStatus === 'failed' ? 'Sem avaliação' : 'Em avaliação';
     return el;
   }
   const [icon, label] = SCORE_STATUS[cls];
-  el.append(h('span', '', icon), document.createTextNode(fmtScore(s.value)));
-  if (s.provisional) el.appendChild(h('span', 'prov', 'prov.'));
-  el.title = `${label}${s.provisional ? ' · nota provisória (falta a avaliação ' + (s.ai === null ? 'da IA' : 'humana') + ')' : ''}`;
+  el.append(h('span', '', icon), document.createTextNode(fmtScore(m.score)));
+  el.title = label;
   el.appendChild(h('span', 'sr-only', ` ${label}`));
   return el;
 }
+
+/** @param {ScoredMeeting} m */
+const kindLabel = (m) => `${m.kind === 'call' ? 'Ligação' : 'Reunião'} · ${m.durationMin} min`;
 
 /* ------------------------------------------------------------- controles */
 
@@ -176,8 +170,8 @@ function render(s) {
     const isMe = s.closer.email === email;
     $('greeting').textContent = isMe ? `Olá, ${s.closer.name.split(' ')[0]}! 👋` : `Desempenho de ${s.closer.name}`;
     $('heroLede').textContent = isMe
-      ? 'Acompanhe a evolução das notas das suas reuniões de fechamento: IA + avaliação humana, por semana, mês, trimestre e ano.'
-      : `${s.closer.team} · visão de gestor. Notas de IA + avaliação humana das reuniões de fechamento.`;
+      ? 'Acompanhe a evolução da nota da IA nas suas reuniões, por semana, mês, trimestre e ano.'
+      : 'Visão de gestor · nota da IA (Salesbud) nas reuniões do closer.';
   }
 
   syncUrl(s);
@@ -229,14 +223,13 @@ function syncUrl(s) {
 function renderDashboard(d) {
   renderHero(d);
   renderTiles(d);
-  renderSeriesToggle(d);
+  renderTrendSub(d);
   renderTrend(d);
   renderTrendTable(d);
   renderTrendSummary(d);
   renderInsights(d);
   renderQuarters(d);
   renderDistribution(d);
-  renderDimensions(d);
   renderMeetings(d);
 }
 
@@ -252,8 +245,8 @@ function renderHero(d) {
   $('heroMeta').textContent = `${plural(kpis.evaluated, 'reunião avaliada', 'reuniões avaliadas')}${d.teamAverage !== null ? ` · média do time ${fmtScore(d.teamAverage)}` : ''}`;
 
   const scored = d.recent.filter((m) => m.score !== null);
-  const best = scored.reduce((a, b) => (a && (a.score?.value ?? 0) >= (b.score?.value ?? 0) ? a : b), /** @type {ScoredMeeting | null} */ (null));
-  const worst = scored.reduce((a, b) => (a && (a.score?.value ?? 0) <= (b.score?.value ?? 0) ? a : b), /** @type {ScoredMeeting | null} */ (null));
+  const best = scored.reduce((a, b) => (a && (a.score ?? 0) >= (b.score ?? 0) ? a : b), /** @type {ScoredMeeting | null} */ (null));
+  const worst = scored.reduce((a, b) => (a && (a.score ?? 0) <= (b.score ?? 0) ? a : b), /** @type {ScoredMeeting | null} */ (null));
   /** @param {string} t @param {string} n @param {string} sub */
   const stat = (t, n, sub) => {
     const el = h('div', 'hs');
@@ -262,8 +255,8 @@ function renderHero(d) {
     return el;
   };
   $('heroStats').replaceChildren(
-    stat('Melhor nota', fmtScore(best?.score?.value), best?.company ?? '—'),
-    stat('Menor nota', fmtScore(worst?.score?.value), worst?.company ?? '—'),
+    stat('Melhor nota', fmtScore(best?.score), best?.company ?? '—'),
+    stat('Menor nota', fmtScore(worst?.score), worst?.company ?? '—'),
     stat('Sequência', d.streak ? `${d.streak} 🔥` : '0', 'reuniões na meta'),
   );
 
@@ -305,7 +298,7 @@ function renderTiles(d) {
   $('coverageMeter').setAttribute('aria-label', `${fmtPct(kpis.coverage)} das reuniões realizadas já têm nota`);
   requestAnimationFrame(() => { $('coverageFill').style.width = `${Math.round(cov * 100)}%`; });
   const foot = [`${fmtPct(kpis.coverage)} com nota`];
-  if (kpis.pendingHuman) foot.push(`${kpis.pendingHuman} aguardando humano`);
+  if (kpis.pending) foot.push(`${kpis.pending} em avaliação`);
   if (kpis.noShows) foot.push(plural(kpis.noShows, 'no-show', 'no-shows'));
   $('evalFoot').textContent = foot.join(' · ');
 
@@ -323,32 +316,19 @@ function renderTiles(d) {
   });
   $('targetRingLabel').textContent = '🎯';
 
-  // Composição
-  $('aiValue').textContent = fmtScore(kpis.aiAverage);
-  $('humanValue').textContent = fmtScore(kpis.humanAverage);
-  const total = SCORE_WEIGHTS.ai + SCORE_WEIGHTS.human;
-  $('weightsFoot').textContent = `Nota final = ${Math.round((SCORE_WEIGHTS.ai / total) * 100)}% IA + ${Math.round((SCORE_WEIGHTS.human / total) * 100)}% humana. Sem avaliação humana, vale a da IA (provisória).`;
+  // Você vs. time
+  $('meValue').textContent = fmtScore(kpis.average);
+  $('teamValue').textContent = fmtScore(d.teamAverage);
+  const gap = diffOrNull(kpis.average, d.teamAverage);
+  $('teamFoot').textContent = gap === null ? 'Sem média do time neste período.'
+    : Math.abs(gap) < 0.05 ? 'Na média do time.' : `${fmtDelta(gap)} pts ${gap > 0 ? 'acima' : 'abaixo'} da média do time.`;
 }
 
+/** @param {number | null} a @param {number | null} b */
+const diffOrNull = (a, b) => (a === null || b === null ? null : a - b);
+
 /** @param {DashboardData} d */
-function renderSeriesToggle(d) {
-  const box = $('seriesToggle');
-  box.replaceChildren(...SERIES.map((s) => {
-    const b = h('button');
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(ui.visible[s.key]));
-    const key = h('i');
-    key.style.background = s.color;
-    b.append(key, document.createTextNode(s.label));
-    b.addEventListener('click', () => {
-      const on = !ui.visible[s.key];
-      if (!on && Object.values(ui.visible).filter(Boolean).length === 1) return; // mantém ao menos uma
-      ui.visible[s.key] = on;
-      renderSeriesToggle(d);
-      renderTrend(d);
-    });
-    return b;
-  }));
+function renderTrendSub(d) {
   const g = GRANULARITY_LABELS[d.period.granularity];
   const by = { week: 'dia a dia', month: 'semana a semana', quarter: 'semana a semana', year: 'mês a mês' }[d.period.granularity];
   $('trendSub').textContent = `Média ${by} n${g.article} ${g.unit} · meta ${fmtScore(TARGET_SCORE)}`;
@@ -360,7 +340,7 @@ function renderTrend(d) {
   if (!box.clientWidth) return;
   renderTrendChart(box, {
     buckets: d.trend,
-    series: SERIES.filter((s) => ui.visible[s.key]),
+    series: SERIES,
     target: TARGET_SCORE,
     ariaLabel: `Evolução da nota média em ${d.period.label}. Última média: ${fmtScore(d.kpis.average)}.`,
   });
@@ -368,10 +348,10 @@ function renderTrend(d) {
 
 /** @param {DashboardData} d */
 function renderTrendSummary(d) {
-  const pts = d.trend.filter((b) => b.final !== null);
-  const best = pts.reduce((a, b) => (a && /** @type {number} */ (a.final) >= /** @type {number} */ (b.final) ? a : b), /** @type {import('./lib/types.js').Bucket | null} */ (null));
-  const worst = pts.reduce((a, b) => (a && /** @type {number} */ (a.final) <= /** @type {number} */ (b.final) ? a : b), /** @type {import('./lib/types.js').Bucket | null} */ (null));
-  const above = pts.filter((b) => /** @type {number} */ (b.final) >= TARGET_SCORE).length;
+  const pts = d.trend.filter((b) => b.average !== null);
+  const best = pts.reduce((a, b) => (a && /** @type {number} */ (a.average) >= /** @type {number} */ (b.average) ? a : b), /** @type {import('./lib/types.js').Bucket | null} */ (null));
+  const worst = pts.reduce((a, b) => (a && /** @type {number} */ (a.average) <= /** @type {number} */ (b.average) ? a : b), /** @type {import('./lib/types.js').Bucket | null} */ (null));
+  const above = pts.filter((b) => /** @type {number} */ (b.average) >= TARGET_SCORE).length;
   /** @param {string} t @param {string} n @param {string} sub */
   const cell = (t, n, sub) => {
     const c = h('div', 'cell');
@@ -381,8 +361,8 @@ function renderTrendSummary(d) {
     return c;
   };
   $('trendSummary').replaceChildren(
-    cell('Melhor ponto', fmtScore(best?.final), best?.label ?? ''),
-    cell('Pior ponto', fmtScore(worst?.final), worst?.label ?? ''),
+    cell('Melhor ponto', fmtScore(best?.average), best?.label ?? ''),
+    cell('Pior ponto', fmtScore(worst?.average), worst?.label ?? ''),
     cell('Pontos na meta', pts.length ? `${above} de ${pts.length}` : '–', ''),
   );
 }
@@ -391,11 +371,11 @@ function renderTrendSummary(d) {
 function renderTrendTable(d) {
   const t = $('trendTable');
   const head = h('tr');
-  ['Período', 'Nota final', 'IA', 'Humana', 'Reuniões'].forEach((c, i) => head.appendChild(h('th', i ? 'num' : '', c)));
+  ['Período', 'Média', 'Reuniões'].forEach((c, i) => head.appendChild(h('th', i ? 'num' : '', c)));
   const rows = d.trend.map((b) => {
     const tr = h('tr');
     tr.style.cursor = 'default';
-    [b.longLabel, fmtScore(b.final), fmtScore(b.ai), fmtScore(b.human), String(b.count)].forEach((c, i) => tr.appendChild(h('td', i ? 'num' : '', c)));
+    [b.longLabel, fmtScore(b.average), String(b.count)].forEach((c, i) => tr.appendChild(h('td', i ? 'num' : '', c)));
     return tr;
   });
   const thead = h('thead');
@@ -406,7 +386,7 @@ function renderTrendTable(d) {
 }
 
 const INSIGHT_ICONS = /** @type {Record<string, string>} */ ({
-  delta: '📈', strength: '💪', focus: '🎯', streak: '🔥', trend: '📈', calibration: '⚖️', team: '👥', best: '🏆', pending: '⏳',
+  delta: '📈', streak: '🔥', trend: '📈', team: '👥', best: '🏆', pending: '⏳',
 });
 
 /** @param {DashboardData} d */
@@ -424,11 +404,6 @@ function renderInsights(d) {
     ico.setAttribute('aria-hidden', 'true');
     const body = h('div');
     body.append(h('b', '', i.title), h('p', '', i.body));
-    if (i.action) {
-      const a = h('a', '', `${i.action.label} →`);
-      a.href = i.action.href;
-      body.appendChild(a);
-    }
     el.append(ico, body);
     return el;
   }));
@@ -490,54 +465,11 @@ function renderDistribution(d) {
 }
 
 /** @param {DashboardData} d */
-function renderDimensions(d) {
-  const box = $('dimensions');
-  const withAvg = d.dimensions.filter((x) => x.average !== null);
-  const weakest = withAvg.length ? withAvg.reduce((a, b) => (/** @type {number} */ (b.average) < /** @type {number} */ (a.average) ? b : a)) : null;
-  const g = GRANULARITY_LABELS[d.period.granularity];
-  box.replaceChildren(...d.dimensions.map((dim) => {
-    const row = h('div', `hbar${weakest && dim.key === weakest.key && withAvg.length > 1 ? ' weakest' : ''}`);
-    row.tabIndex = 0;
-    const track = h('div', 'track');
-    const fill = h('div', 'fill');
-    fill.style.background = COLORS.final;
-    fill.style.width = '0%';
-    requestAnimationFrame(() => { fill.style.width = `${((dim.average ?? 0) / 10) * 100}%`; });
-    track.appendChild(fill);
-    if (dim.previousAverage !== null) {
-      const tick = h('div', 'prev-tick');
-      tick.style.left = `calc(${(dim.previousAverage / 10) * 100}% - 1px)`;
-      track.appendChild(tick);
-    }
-    const target = h('div', 'target-tick');
-    target.style.left = `${(TARGET_SCORE / 10) * 100}%`;
-    track.appendChild(target);
-    const val = h('div', 'value', fmtScore(dim.average));
-    val.appendChild(h('small', dirClass(dim.delta), dim.delta === null ? '–' : `${arrow(dim.delta)} ${fmtDelta(dim.delta)}`));
-    const short = DIMENSIONS.find((x) => x.key === dim.key)?.short ?? dim.label;
-    const name = h('div', 'name', short);
-    name.title = dim.label;
-    row.append(name, track, val);
-    row.setAttribute('aria-label', `${dim.label}: ${fmtScore(dim.average)}, ${fmtDelta(dim.delta)} vs. ${g.previous}`);
-    bindTip(row, () => ({
-      title: dim.label,
-      rows: [
-        { value: fmtScore(dim.average), label: 'nota final', color: COLORS.final },
-        { value: fmtScore(dim.ai), label: 'IA', color: COLORS.ai },
-        { value: fmtScore(dim.human), label: 'humana', color: COLORS.human },
-        { value: fmtScore(dim.previousAverage), label: g.previous },
-      ],
-    }));
-    return row;
-  }));
-}
-
-/** @param {DashboardData} d */
 function renderMeetings(d) {
-  const all = d.recent.filter((m) => m.status === 'realizada');
+  const all = d.recent.filter((m) => !m.noShow);
   const filtered = all.filter((m) => {
-    if (ui.listFilter === 'below') return m.score !== null && m.score.value < TARGET_SCORE;
-    if (ui.listFilter === 'pending') return m.score !== null && m.score.human === null;
+    if (ui.listFilter === 'below') return m.score !== null && m.score < TARGET_SCORE;
+    if (ui.listFilter === 'pending') return m.score === null;
     return true;
   });
   const visible = filtered.slice(0, ui.listLimit);
@@ -549,18 +481,14 @@ function renderMeetings(d) {
     tr.setAttribute('aria-label', `Ver detalhes da reunião com ${m.company}`);
     const date = h('td', 'date', fmtDateTimeShort(m.date));
     const lead = h('td', 'lead');
-    lead.append(h('b', '', m.company), h('span', '', `${m.leadName} · ${m.durationMin} min`));
+    lead.append(h('b', '', m.company), h('span', '', kindLabel(m)));
     const fin = h('td', 'num final');
     fin.appendChild(scoreBadge(m));
-    const ai = h('td', 'num ai');
-    ai.appendChild(h('span', 'sub-score', fmtScore(m.score?.ai)));
-    const hu = h('td', 'num human');
-    hu.appendChild(m.score && m.score.human === null ? h('span', 'sub-score pending', 'pendente') : h('span', 'sub-score', fmtScore(m.score?.human)));
     const fb = h('td', 'fb');
-    fb.appendChild(h('span', '', m.evaluation?.feedback ?? 'Aguardando avaliação.'));
+    fb.appendChild(h('span', '', m.justification ?? 'Aguardando avaliação da IA.'));
     const go = h('td', 'go', '→');
     go.style.color = 'var(--text-tertiary)';
-    tr.append(date, lead, fin, ai, hu, fb, go);
+    tr.append(date, lead, fin, fb, go);
     tr.addEventListener('click', () => openMeeting(m));
     tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMeeting(m); } });
     return tr;
@@ -569,7 +497,7 @@ function renderMeetings(d) {
   const empty = $('meetingsEmpty');
   empty.hidden = filtered.length > 0;
   empty.textContent = ui.listFilter === 'below' ? 'Nenhuma reunião abaixo da meta neste período. 🎉'
-    : ui.listFilter === 'pending' ? 'Todas as reuniões já têm avaliação humana.' : 'Nenhuma reunião neste período.';
+    : ui.listFilter === 'pending' ? 'Todas as reuniões já têm nota.' : 'Nenhuma reunião neste período.';
   const more = $('moreBtn');
   more.hidden = filtered.length <= ui.listLimit;
   more.textContent = `Ver mais reuniões (${filtered.length - visible.length})`;
@@ -585,96 +513,30 @@ modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); 
 function openMeeting(m) {
   hideTip();
   $('modalTitle').textContent = m.company;
-  $('modalSub').textContent = `${m.leadName} · ${fmtDateTimeShort(m.date)} · ${m.durationMin} min`;
-  const body = $('modalBody');
-  const s = m.score;
-  const ev = m.evaluation;
-
-  const trio = h('div', 'score-trio');
-  /** @param {string} cls @param {string} label @param {string} value @param {string} sub @param {string} [color] */
-  const cell = (cls, label, value, sub, color) => {
-    const c = h('div', `cell ${cls}`);
-    const t = h('div', 't');
-    if (color) { const i = h('i'); i.style.background = color; t.appendChild(i); }
-    t.appendChild(document.createTextNode(label));
-    c.append(t, h('div', 'n', value), h('div', 's', sub));
-    return c;
-  };
-  trio.append(
-    cell('main', 'Nota final', fmtScore(s?.value), s ? (s.provisional ? 'provisória' : 'IA + humana') : 'sem nota'),
-    cell('', 'IA', fmtScore(s?.ai), ev?.ai?.evaluator ?? 'pendente', COLORS.ai),
-    cell('', 'Humana', fmtScore(s?.human), ev?.human?.evaluator ?? 'pendente', COLORS.human),
+  $('modalSub').textContent = `${fmtDateTimeShort(m.date)} · ${kindLabel(m)}`;
+  const cls = scoreClass(m.score);
+  const hero = h('div', 'score-trio');
+  const cell = h('div', 'cell main');
+  cell.append(
+    h('div', 't', 'Nota da IA'),
+    h('div', 'n', fmtScore(m.score)),
+    h('div', 's', m.score === null ? (m.evaluationStatus === 'failed' ? 'avaliação falhou' : 'em avaliação') : SCORE_STATUS[cls][1]),
   );
-  const parts = [trio];
-
-  if (ev) {
-    const wrap = h('div');
-    wrap.appendChild(h('h4', '', 'Notas por subcritério'));
-    const t = h('table', 'dim-table');
-    const head = h('tr');
-    ['Subcritério', 'IA', 'Humana', 'Final'].forEach((c) => head.appendChild(h('th', '', c)));
-    const thead = h('thead');
-    thead.appendChild(head);
-    const tbody = h('tbody');
-    for (const dim of DIMENSIONS) {
-      const tr = h('tr');
-      const fin = computeDimensionScore(ev, dim.key);
-      tr.append(
-        h('td', '', dim.label),
-        h('td', '', fmtScore(ev.ai?.dimensions[dim.key])),
-        h('td', '', fmtScore(ev.human?.dimensions[dim.key])),
-        h('td', `f`, fmtScore(fin?.value)),
-      );
-      tbody.appendChild(tr);
-    }
-    t.append(thead, tbody);
-    wrap.appendChild(t);
-    parts.push(wrap);
-
-    if (ev.feedback) {
-      const fb = h('div');
-      fb.append(h('h4', '', 'Feedback'), h('div', 'quote', ev.feedback));
-      parts.push(fb);
-    }
-    const cols = h('div', 'two-col');
-    if (ev.highlights?.length) {
-      const c = h('div');
-      const ul = h('ul', 'bullets');
-      ul.append(...ev.highlights.map((x) => h('li', '', x)));
-      c.append(h('h4', '', 'Pontos fortes'), ul);
-      cols.appendChild(c);
-    }
-    if (ev.improvements?.length) {
-      const c = h('div');
-      const ul = h('ul', 'bullets warn');
-      ul.append(...ev.improvements.map((x) => h('li', '', x)));
-      c.append(h('h4', '', 'Para evoluir'), ul);
-      cols.appendChild(c);
-    }
-    if (cols.childElementCount) parts.push(cols);
+  hero.appendChild(cell);
+  const parts = [hero];
+  if (m.justification) {
+    const fb = h('div');
+    fb.append(h('h4', '', 'Justificativa da IA'), h('div', 'quote', m.justification));
+    parts.push(fb);
   } else {
-    parts.push(h('div', 'mini-empty', 'Esta reunião ainda não foi avaliada pela IA nem por um avaliador.'));
+    parts.push(h('div', 'mini-empty', 'A IA ainda não avaliou esta reunião.'));
   }
-
   const foot = h('div', 'modal-foot');
-  const total = SCORE_WEIGHTS.ai + SCORE_WEIGHTS.human;
-  const note = h('span', 'weights-note', `Peso: ${Math.round((SCORE_WEIGHTS.ai / total) * 100)}% IA · ${Math.round((SCORE_WEIGHTS.human / total) * 100)}% humana`);
-  note.style.marginRight = 'auto';
-  note.style.alignSelf = 'center';
-  const rec = h('a', 'btn btn-ghost btn-sm', '▶ Ouvir gravação');
-  rec.href = m.recordingUrl ?? '#';
-  if (provider.name === 'mock') {
-    rec.addEventListener('click', (e) => { e.preventDefault(); rec.textContent = 'Disponível após a integração'; });
-  } else {
-    rec.target = '_blank';
-    rec.rel = 'noopener';
-  }
   const close = h('button', 'btn btn-primary btn-sm', 'Fechar');
   close.addEventListener('click', () => modal.close());
-  foot.append(note, rec, close);
+  foot.appendChild(close);
   parts.push(foot);
-
-  body.replaceChildren(...parts);
+  $('modalBody').replaceChildren(...parts);
   modal.showModal();
 }
 
@@ -716,7 +578,7 @@ function emptyState(s) {
   const card = h('div', 'panel state-card');
   const held = d.kpis.held;
   const text = held > 0
-    ? `Você fez ${plural(held, 'reunião', 'reuniões')} em ${s.period.label}, mas nenhuma tem nota ainda. Assim que a IA e o avaliador concluírem, a evolução aparece aqui.`
+    ? `Você fez ${plural(held, 'reunião', 'reuniões')} em ${s.period.label}, mas nenhuma tem nota ainda. Assim que a IA avaliar, a evolução aparece aqui.`
     : `Não há reuniões avaliadas em ${s.period.label}. Que tal olhar ${g.article === 'a' ? 'a' : 'o'} ${g.previous} ou se preparar para a próxima call com o guia?`;
   const actions = h('div', 'actions');
   const prev = h('button', 'btn btn-primary', `← Ver ${g.previous}`);

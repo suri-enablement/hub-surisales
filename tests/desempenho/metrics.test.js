@@ -2,12 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  mean, calculateKpis, calculateDistribution, calculateDimensionStats, calculatePeriodAverages,
+  mean, calculateKpis, calculateDistribution, calculatePeriodAverages,
   calculateStreak, calculateLevel, trendSlope, calculateQuarterStats,
 } from '../../desempenho/lib/metrics.js';
-import { scoreMeetings } from '../../desempenho/lib/scoring.js';
 import { getPeriod } from '../../desempenho/lib/periods.js';
-import { meeting, dims } from './helpers.js';
+import { meeting } from './helpers.js';
 
 const close = (/** @type {number | null} */ a, /** @type {number} */ b) => assert.ok(a !== null && Math.abs(a - b) < 1e-9, `${a} ≈ ${b}`);
 
@@ -17,14 +16,14 @@ test('média ignora nulos', () => {
 });
 
 test('KPIs: média, delta, cobertura e taxa na meta', () => {
-  const cur = scoreMeetings([
-    meeting({ ai: 9, human: 9 }),
-    meeting({ ai: 7, human: 7 }),
-    meeting({ ai: 8, human: null }), // provisória
-    meeting({}),                       // realizada sem nota
-    meeting({ status: 'no_show' }),
-  ]);
-  const prev = scoreMeetings([meeting({ ai: 7, human: 7 }), meeting({ ai: 8, human: 8 })]);
+  const cur = [
+    meeting({ score: 9 }),
+    meeting({ score: 7 }),
+    meeting({ score: 8 }),
+    meeting({}),                 // realizada, IA ainda processando
+    meeting({ noShow: true }),
+  ];
+  const prev = [meeting({ score: 7 }), meeting({ score: 8 })];
   const k = calculateKpis(cur, prev, 8);
   close(k.average, 8);
   close(k.previousAverage, 7.5);
@@ -32,13 +31,12 @@ test('KPIs: média, delta, cobertura e taxa na meta', () => {
   close(k.deltaPct, 0.5 / 7.5);
   assert.equal(k.held, 4);
   assert.equal(k.evaluated, 3);
-  assert.equal(k.pendingHuman, 1);
+  assert.equal(k.pending, 1);
   assert.equal(k.noShows, 1);
   close(k.coverage, 0.75);
   assert.equal(k.onTarget, 2);
   close(k.targetRate, 2 / 3);
   close(k.previousTargetRate, 0.5);
-  close(k.humanAverage, 8);
 });
 
 test('KPIs sem dados não quebram', () => {
@@ -50,44 +48,33 @@ test('KPIs sem dados não quebram', () => {
 });
 
 test('distribuição por faixas inclui o 10 na última', () => {
-  const ms = scoreMeetings([5, 6, 7.9, 8, 8.95, 9, 10].map((v) => meeting({ ai: v, human: v })));
+  const ms = [5, 6, 7.9, 8, 8.95, 9, 10].map((score) => meeting({ score }));
   assert.deepEqual(calculateDistribution(ms).map((b) => b.count), [1, 2, 2, 2]);
   assert.equal(calculateDistribution([]).every((b) => b.share === 0), true);
 });
 
-test('subcritérios: média combinada e delta', () => {
-  const cur = scoreMeetings([meeting({ ai: 8, human: 8, dimsAi: { ...dims(8), negociacao: 6 }, dimsHuman: { ...dims(8), negociacao: 7 } })]);
-  const prev = scoreMeetings([meeting({ ai: 8, human: 8, dimsAi: dims(6), dimsHuman: dims(6) })]);
-  const neg = calculateDimensionStats(cur, prev).find((x) => x.key === 'negociacao');
-  close(neg?.average ?? null, 6.5);
-  close(neg?.delta ?? null, 0.5);
-  assert.equal(neg?.ai, 6);
-  assert.equal(neg?.human, 7);
-});
-
 test('série temporal agrupa por dia na semana e marca futuro', () => {
   const p = getPeriod('week', new Date('2026-11-12T12:00:00'));
-  const ms = scoreMeetings([
-    meeting({ date: '2026-11-09T10:00:00', ai: 8, human: 9 }),
-    meeting({ date: '2026-11-09T15:00:00', ai: 6, human: 7 }),
-    meeting({ date: '2026-11-11T10:00:00', ai: 9, human: 9 }),
-  ]);
+  const ms = [
+    meeting({ date: '2026-11-09T10:00:00', score: 8 }),
+    meeting({ date: '2026-11-09T15:00:00', score: 6 }),
+    meeting({ date: '2026-11-11T10:00:00', score: 9 }),
+  ];
   const b = calculatePeriodAverages(ms, p, new Date('2026-11-12T12:00:00'));
   assert.equal(b.length, 7);
-  close(b[0].final, 7.5);
+  close(b[0].average, 7);
   assert.equal(b[0].count, 2);
-  close(b[0].ai, 7);
-  assert.equal(b[1].final, null);
+  assert.equal(b[1].average, null);
   assert.equal(b[4].future, true);
 });
 
 test('sequência na meta conta a partir da mais recente', () => {
-  const ms = scoreMeetings([
-    meeting({ date: '2026-11-01T10:00:00', ai: 9, human: 9 }),
-    meeting({ date: '2026-11-02T10:00:00', ai: 6, human: 6 }),
-    meeting({ date: '2026-11-03T10:00:00', ai: 8, human: 8 }),
-    meeting({ date: '2026-11-04T10:00:00', ai: 9, human: 8.5 }),
-  ]);
+  const ms = [
+    meeting({ date: '2026-11-01T10:00:00', score: 9 }),
+    meeting({ date: '2026-11-02T10:00:00', score: 6 }),
+    meeting({ date: '2026-11-03T10:00:00', score: 8 }),
+    meeting({ date: '2026-11-04T10:00:00', score: 9 }),
+  ];
   assert.equal(calculateStreak(ms, 8), 2);
 });
 
@@ -102,17 +89,17 @@ test('nível e progresso até o próximo', () => {
 });
 
 test('inclinação da tendência', () => {
-  const mk = (/** @type {(number | null)[]} */ v) => v.map((final) => ({ final, ai: null, human: null, count: 1, future: false, start: new Date(), end: new Date(), label: '', longLabel: '' }));
+  const mk = (/** @type {(number | null)[]} */ v) => v.map((average) => ({ average, count: 1, future: false, start: new Date(), end: new Date(), label: '', longLabel: '' }));
   close(trendSlope(mk([7, 7.5, 8, 8.5])), 0.5);
   assert.equal(trendSlope(mk([7, null])), null);
 });
 
 test('médias por trimestre', () => {
   const p = getPeriod('quarter', new Date('2026-11-12T12:00:00'));
-  const ms = scoreMeetings([
-    meeting({ date: '2026-02-10T10:00:00', ai: 7, human: 7 }),
-    meeting({ date: '2026-10-10T10:00:00', ai: 9, human: 9 }),
-  ]);
+  const ms = [
+    meeting({ date: '2026-02-10T10:00:00', score: 7 }),
+    meeting({ date: '2026-10-10T10:00:00', score: 9 }),
+  ];
   const q = calculateQuarterStats(ms, p, new Date('2026-11-12T12:00:00'));
   assert.deepEqual(q.map((x) => x.average), [7, null, null, 9]);
   assert.equal(q[3].current, true);

@@ -19,7 +19,8 @@ playbook/                Playbook comercial
 proposta/                Gerador de proposta, impacto da cobrança e ROI
 meta/                    Nova precificação da Meta + matriz de objeções
 treinamentos-rd/         Treinamentos RD em duas trilhas: Vendas (Closer) e Pré-vendas (SDR)
-desempenho/              Painel de Desempenho do Closer (notas IA + humana)
+desempenho/              Painel de Desempenho do Closer (nota da IA · Salesbud)
+proxy/                    Proxy da Salesbud (Cloudflare Worker)
 tests/                   Testes (node --test) dos módulos com lógica
 ```
 
@@ -40,28 +41,28 @@ A validação é feita no navegador. Serve para evitar acesso casual — não é
 
 ## Painel de Desempenho do Closer (`desempenho/`)
 
-Mostra a evolução das notas das reuniões do Closer em visões semanal, mensal, trimestral e anual. A **nota final** combina a nota da IA com a avaliação humana: pesos em `SCORE_WEIGHTS`, 50/50 por padrão. Sem a avaliação humana, vale a nota da IA, marcada como provisória.
+Mostra a evolução da **nota da IA da Salesbud** (`overall_evaluation.score`, 0–10) nas reuniões e ligações do Closer, por semana, mês, trimestre e ano.
 
 Continua sem build: são ES modules nativos com `// @ts-check` e tipos em JSDoc, verificados pelo TypeScript em modo `strict`.
 
 ```
 desempenho/
   index.html, desempenho.css, app.js   UI (só desenha; nenhum cálculo aqui)
-  lib/types.js            Modelo de dados (Closer, Meeting, Evaluation, DashboardData…)
-  lib/config.js           Regras ajustáveis: pesos IA/humano, meta, faixas, níveis, gestores, fonte de dados
-  lib/scoring.js          Nota final (IA + humana)
+  lib/types.js            Modelo de dados (Closer, Meeting, DashboardData…)
+  lib/config.js           Meta, faixas, níveis e fonte de dados
   lib/periods.js          Semana/mês/trimestre/ano, navegação e fatias do gráfico
-  lib/metrics.js          calculatePeriodAverages, KPIs, distribuição, subcritérios, sequência, nível
+  lib/metrics.js          calculatePeriodAverages, KPIs, distribuição, sequência, nível
   lib/insights.js         Insights em texto
   lib/dashboard.js        buildDashboard(): junta tudo para um closer + período
   lib/use-closer-metrics.js  "Hook" de estado: loading / refreshing / success / empty / error
   lib/charts.js           Gráficos SVG/HTML sem dependências (tooltip, crosshair, teclado)
   data/mock-provider.js   Dados FICTÍCIOS determinísticos (demonstração)
-  data/http-provider.js   Provider para a integração real (via proxy)
-  data/salesbud-mapper.js Mapeamento Salesbud → modelo do painel
+  data/http-provider.js   Provider real (fala com o proxy)
+  data/salesbud-mapper.js /v1/meetings e /v1/calls → modelo do painel
+proxy/salesbud-worker.js  Guarda o secret da Salesbud e a lista de closers; valida o login Google
 ```
 
-**Demonstração:** `desempenho/index.html?g=week|month|quarter|year&d=2026-08-01&closer=c-ana`. Use `&demo=vazio` ou `&demo=erro` para ver os estados vazio e de erro. Atalhos de teclado: `[` e `]` navegam entre períodos; com o gráfico em foco, `←` e `→` percorrem os pontos.
+**Demonstração:** `desempenho/index.html?g=week|month|quarter|year&d=2026-08-01&closer=ana.rocha@rdstation.com`. Use `&demo=vazio` ou `&demo=erro` para ver os estados vazio e de erro. Atalhos de teclado: `[` e `]` navegam entre períodos; com o gráfico em foco, `←` e `→` percorrem os pontos.
 
 **Testes e tipos** (Node 20+, sem dependências instaladas):
 
@@ -72,6 +73,8 @@ npm run typecheck   # tsc --strict sobre desempenho/ (baixa o TypeScript via npx
 
 ### Como ligar a integração com a Salesbud
 
-1. **Não coloque o token da Salesbud no front-end.** O Hub é público no GitHub Pages. Crie um proxy leve (Cloudflare Worker, Apps Script ou Cloud Function) que valide a sessão `@suri.ai` e chame a API da Salesbud com o token guardado no servidor. As rotas esperadas estão em `data/http-provider.js`.
-2. Confirme em https://docs.salesbud.com.br/ os nomes de campo e a escala das notas (0–10 ou 0–100). Ajuste `data/salesbud-mapper.js`: `SalesbudCall`, `CRITERIA_MAP` e `SOURCE_SCALE`. O teste `tests/desempenho/salesbud-mapper.test.js` serve de checklist.
-3. Em `lib/config.js`, troque `DATA_CONFIG.source` para `'http'`, preencha `httpBaseUrl` e defina quem é gestor (`MANAGER_EMAILS`, ou papel vindo da API).
+1. Na Salesbud TOTVS, crie uma credencial de API com os escopos `meetings.read` e `calls.read` (a empresa precisa ter `API_ACCESS` ativo).
+2. Publique `proxy/` como Cloudflare Worker (`npx wrangler deploy` dentro de `proxy/`) e configure as variáveis listadas no topo de `salesbud-worker.js`. A lista de closers (`CLOSERS`) e os gestores (`MANAGERS`) ficam só lá, nunca no repositório.
+3. Em `lib/config.js`, troque `DATA_CONFIG.source` para `'http'` e preencha `httpBaseUrl` com a URL do Worker.
+
+Para ver as notas reais, a pessoa entra no Hub com Google (`@rdstation.com`). Closer vê só as próprias reuniões; gestor vê todos da lista.

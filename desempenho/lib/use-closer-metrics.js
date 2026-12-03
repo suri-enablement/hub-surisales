@@ -9,11 +9,10 @@
  * Uso:
  *   const metrics = createCloserMetrics({ provider });
  *   metrics.subscribe(render);
- *   await metrics.init('closer@suri.ai');
+ *   await metrics.init('closer@rdstation.com');
  */
 import { getPeriod, shiftPeriod, isCurrentPeriod, requiredDataRange } from './periods.js';
 import { buildDashboard, SPARKLINE_LENGTH } from './dashboard.js';
-import { MANAGER_EMAILS, DATA_CONFIG } from './config.js';
 
 /** @typedef {import('./types.js').Closer} Closer */
 /** @typedef {import('./types.js').Granularity} Granularity */
@@ -70,7 +69,7 @@ export function createCloserMetrics({ provider, granularity = 'month', anchor, n
   };
   /** @type {Set<(s: MetricsState) => void>} */
   const listeners = new Set();
-  /** @type {Map<string, Promise<Meeting[]>>} */
+  /** @type {Map<string, Promise<any>>} */
   const cache = new Map();
   let requestId = 0;
 
@@ -83,14 +82,13 @@ export function createCloserMetrics({ provider, granularity = 'month', anchor, n
     listeners.forEach((fn) => fn(state));
   }
 
-  /** @param {string | undefined} closerId @param {Date} from @param {Date} to */
-  function fetchMeetings(closerId, from, to) {
-    const key = `${closerId ?? '*'}|${from.toISOString()}|${to.toISOString()}`;
+  /** Memoiza promessas por chave; falhas não ficam no cache. @template T @param {string} key @param {() => Promise<T>} fn @returns {Promise<T>} */
+  function cached(key, fn) {
     let p = cache.get(key);
     if (!p) {
-      p = provider.listMeetings({ closerId, from, to });
+      p = fn();
       cache.set(key, p);
-      p.catch(() => cache.delete(key)); // não guarda falhas
+      p.catch(() => cache.delete(key));
     }
     return p;
   }
@@ -102,12 +100,15 @@ export function createCloserMetrics({ provider, granularity = 'month', anchor, n
     set({ status: state.data ? 'refreshing' : 'loading', error: null });
     try {
       const range = requiredDataRange(state.period, SPARKLINE_LENGTH);
-      const [meetings, teamMeetings] = await Promise.all([
-        fetchMeetings(closer.id, range.start, range.end),
-        fetchMeetings(undefined, state.period.start, state.period.end),
+      const from = range.start;
+      const to = range.end;
+      const p = state.period;
+      const [meetings, teamAverage] = await Promise.all([
+        cached(`m|${closer.id}|${from.toISOString()}|${to.toISOString()}`, () => provider.listMeetings({ closerId: closer.id, from, to })),
+        cached(`t|${p.start.toISOString()}|${p.end.toISOString()}`, () => provider.getTeamAverage({ from: p.start, to: p.end }).catch(() => null)),
       ]);
       if (id !== requestId) return; // resposta antiga: ignora
-      const data = buildDashboard({ closer, meetings, teamMeetings, period: state.period, now: now() });
+      const data = buildDashboard({ closer, meetings, teamAverage, period: state.period, now: now() });
       set({ status: data.kpis.evaluated === 0 ? 'empty' : 'success', data });
     } catch (err) {
       if (id !== requestId) return;
@@ -133,18 +134,14 @@ export function createCloserMetrics({ provider, granularity = 'month', anchor, n
     async init(email, opts = {}) {
       set({ status: 'loading', error: null });
       try {
-        const isManager = MANAGER_EMAILS.includes(email.toLowerCase())
-          || (DATA_CONFIG.source === 'mock' && DATA_CONFIG.demoManagerView);
-        const [me, closers] = await Promise.all([
-          provider.getCloserByEmail(email),
-          isManager ? provider.listClosers() : Promise.resolve(/** @type {Closer[]} */ ([])),
-        ]);
+        const { me, closers } = await provider.getViewer(email);
+        const isManager = closers.length > 1;
         const chosen = (opts.closerId && closers.find((c) => c.id === opts.closerId)) || me || closers[0] || null;
         if (!chosen) {
-          set({ status: 'error', error: 'Não encontramos um closer vinculado ao seu e-mail.' });
+          set({ status: 'error', error: 'Seu e-mail não está na lista de closers do painel.' });
           return;
         }
-        set({ closer: chosen, closers, isManager });
+        set({ closer: chosen, closers: isManager ? closers : [], isManager });
         await load();
       } catch (err) {
         set({ status: 'error', error: err instanceof Error ? err.message : String(err) });

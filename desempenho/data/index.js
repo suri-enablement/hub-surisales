@@ -1,5 +1,5 @@
 // @ts-check
-/** Escolhe o provider de dados conforme DATA_CONFIG (mock agora; http na integração). */
+/** Escolhe o provider de dados conforme DATA_CONFIG. */
 import { DATA_CONFIG } from '../lib/config.js';
 import { createMockProvider } from './mock-provider.js';
 import { createHttpProvider } from './http-provider.js';
@@ -14,11 +14,8 @@ import { createHttpProvider } from './http-provider.js';
  */
 export function createProvider({ email, scenario = 'normal' }) {
   if (DATA_CONFIG.source === 'http') {
-    return createHttpProvider({
-      baseUrl: DATA_CONFIG.httpBaseUrl,
-      // TODO(integração): expor o ID token do Google guardado pelo assets/hub.js.
-      getAuthToken: () => null,
-    });
+    const Hub = /** @type {any} */ (globalThis).Hub;
+    return createHttpProvider({ baseUrl: DATA_CONFIG.httpBaseUrl, getIdToken: () => Hub?.idToken?.() ?? null });
   }
   return createMockProvider({ latencyMs: DATA_CONFIG.mockLatencyMs, scenario, currentEmail: email });
 }

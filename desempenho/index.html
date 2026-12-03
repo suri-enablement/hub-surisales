@@ -34,7 +34,7 @@
     <div class="wrap">
       <div class="row">
         <div class="fade-in">
-          <span class="eyebrow"><span class="dot"></span>Desempenho · IA + Avaliação Humana</span>
+          <span class="eyebrow"><span class="dot"></span>Desempenho · Nota da IA</span>
           <h1 id="greeting">Seu desempenho nas reuniões</h1>
           <p class="lede" id="heroLede">Acompanhe a evolução das notas das suas reuniões de fechamento por semana, mês, trimestre e ano.</p>
         </div>
@@ -110,12 +110,12 @@
         </div>
 
         <div class="panel tile">
-          <div class="lbl"><span class="ico warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5 6.8 15M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="3.2"/></svg></span>Composição da nota</div>
+          <div class="lbl"><span class="ico warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.4 5 2.7 5 5.8"/></svg></span>Você vs. time</div>
           <div class="split">
-            <div class="cell"><div class="t"><i style="background:var(--s-ai)"></i>IA</div><div class="n" id="aiValue">–</div></div>
-            <div class="cell"><div class="t"><i style="background:var(--s-human)"></i>Humana</div><div class="n" id="humanValue">–</div></div>
+            <div class="cell"><div class="t"><i style="background:var(--s-final)"></i>Você</div><div class="n" id="meValue">–</div></div>
+            <div class="cell"><div class="t"><i style="background:var(--s-human)"></i>Time Suri</div><div class="n" id="teamValue">–</div></div>
           </div>
-          <div class="foot" id="weightsFoot"></div>
+          <div class="foot" id="teamFoot"></div>
         </div>
       </div>
 
@@ -124,7 +124,6 @@
         <div class="panel trend-panel">
           <div class="panel-head">
             <div><h3>Evolução da nota</h3><div class="sub" id="trendSub"></div></div>
-            <div class="series-toggle" id="seriesToggle" aria-label="Séries do gráfico"></div>
           </div>
           <div class="trend-box" id="trendChart" aria-describedby="trendHelp"></div>
           <div class="chart-note" id="trendHelp">Passe o mouse (ou use ← → com o gráfico em foco) para ver os valores de cada ponto.</div>
@@ -139,25 +138,14 @@
 
       <!-- Trimestres (visões trimestral e anual) -->
       <div class="panel" id="quartersPanel" hidden>
-        <div class="panel-head"><div><h3 id="quartersTitle">Seu ano em trimestres</h3><div class="sub">Média da nota final por trimestre. Clique para abrir.</div></div></div>
+        <div class="panel-head"><div><h3 id="quartersTitle">Seu ano em trimestres</h3><div class="sub">Média da nota por trimestre. Clique para abrir.</div></div></div>
         <div class="quarters" id="quarters"></div>
       </div>
 
-      <!-- Distribuição + subcritérios -->
-      <div class="grid-1-1">
-        <div class="panel">
-          <div class="panel-head"><div><h3>Distribuição das notas</h3><div class="sub">Quantas reuniões caíram em cada faixa</div></div></div>
-          <div class="hbars" id="distribution"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><div><h3>Notas por subcritério</h3><div class="sub">Os 5 blocos do scorecard do Closer</div></div></div>
-          <div class="hbars" id="dimensions"></div>
-          <div class="panel-legend">
-            <span><i style="width:14px;height:10px;border-radius:0 3px 3px 0;background:var(--s-final)"></i>Período atual</span>
-            <span><i style="width:2px;height:12px;background:var(--text);opacity:.55"></i>Período anterior</span>
-            <span><i style="width:1.5px;height:12px;background:var(--shop-green)"></i>Meta</span>
-          </div>
-        </div>
+      <!-- Distribuição -->
+      <div class="panel">
+        <div class="panel-head"><div><h3>Distribuição das notas</h3><div class="sub">Quantas reuniões caíram em cada faixa</div></div></div>
+        <div class="hbars" id="distribution"></div>
       </div>
 
       <!-- Reuniões -->
@@ -167,12 +155,12 @@
           <div class="list-filters" id="listFilters" role="group" aria-label="Filtrar reuniões">
             <button class="chip active" data-f="all">Todas</button>
             <button class="chip" data-f="below">Abaixo da meta</button>
-            <button class="chip" data-f="pending">Aguardando humano</button>
+            <button class="chip" data-f="pending">Sem nota</button>
           </div>
         </div>
         <div class="table-wrap">
           <table class="mt" id="meetingsTable">
-            <thead><tr><th>Data</th><th>Lead / empresa</th><th class="num">Nota final</th><th class="num">IA</th><th class="num">Humana</th><th>Feedback</th><th><span class="sr-only">Detalhes</span></th></tr></thead>
+            <thead><tr><th>Data</th><th>Lead / empresa</th><th class="num">Nota da IA</th><th>Justificativa</th><th><span class="sr-only">Detalhes</span></th></tr></thead>
             <tbody id="meetingsBody"></tbody>
           </table>
         </div>
@@ -194,7 +182,7 @@
 <footer class="site-footer">
   <div class="wrap foot-grid">
     <div class="foot-brand"><img src="../assets/img/logo-suri-shop.png" alt="Suri Shop by TOTVS"/><span class="tag">HUB de Vendas · Uso interno</span></div>
-    <div class="src">Nota final = IA + Avaliação Humana · <a href="../closer/index.html">Guia do Closer</a></div>
+    <div class="src">Nota da IA · Salesbud · <a href="../closer/index.html">Guia do Closer</a></div>
   </div>
 </footer>
 

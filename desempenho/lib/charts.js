@@ -122,7 +122,7 @@ export function bindTip(el, content) {
 
 /**
  * @typedef {Object} TrendSeries
- * @property {'final' | 'ai' | 'human'} key
+ * @property {'average'} key
  * @property {string} label
  * @property {string} color
  * @property {boolean} [area]
@@ -194,7 +194,7 @@ export function renderTrendChart(container, { buckets, series, target, ariaLabel
     tl.textContent = `Meta ${fmtScore(target)}`;
   }
 
-  /** Segmentos contínuos (quebra em buckets sem nota). @param {'final' | 'ai' | 'human'} key */
+  /** Segmentos contínuos (quebra em buckets sem nota). @param {'average'} key */
   const segments = (key) => {
     /** @type {{ i: number, v: number }[][]} */
     const segs = [];
