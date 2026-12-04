@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Acervo Suri · HUB Suri</title>
+<link rel="icon" type="image/png" href="../assets/img/favicon.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../assets/hub.css"/>
+<link rel="stylesheet" href="acervo.css"/>
+<script src="../assets/hub.js"></script>
+<script>Hub.guard('../');</script>
+<style>
+  /* ---------- BARRA DE ABAS (Acervo / Pesquisar) ---------- */
+  .subbar{position:sticky;top:var(--nav-h);z-index:90;background:rgba(246,249,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+  .subbar .wrap{display:flex;align-items:center;gap:16px;height:60px;}
+  .subbar .segtabs{flex-shrink:0;}
+  .subbar .segtab{display:inline-flex;align-items:center;gap:7px;}
+  .subbar .segtab svg{width:15px;height:15px;}
+  .secnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:30px;}
+  .secnav::-webkit-scrollbar{display:none;}
+  .secnav a{font-size:12.5px;font-weight:500;color:var(--text-secondary);text-decoration:none;padding:7px 11px;border-radius:var(--radius-full);white-space:nowrap;transition:color .15s,background .15s;}
+  .secnav a:hover{color:var(--text);background:var(--surface-2);}
+  .secnav a.active{color:var(--accent-strong);background:var(--accent-soft);}
+  kbd{font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--text-secondary);background:var(--surface-2);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:1px 6px;}
+  @media (max-width:760px){.secnav{display:none;}}
+  [id^="sec-"]{scroll-margin-top:calc(var(--nav-h) + 72px);}
+
+  .tabpanel{display:none;}
+  .tabpanel.active{display:block;}
+
+  /* ---------- PESQUISAR ---------- */
+  .search-hero{padding:56px 0 24px;}
+  .search-hero h1{margin:14px 0 12px;font-size:40px;}
+  .search-hero .lede{margin-bottom:26px;}
+  .searchbox{position:relative;max-width:760px;}
+  .searchbox svg.lupa{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--text-tertiary);pointer-events:none;}
+  .searchbox input{width:100%;font-family:var(--font);font-size:17px;color:var(--text);background:var(--surface);border:1.5px solid var(--border-strong);border-radius:var(--radius-full);padding:18px 120px 18px 52px;outline:none;box-shadow:var(--shadow-md);transition:border-color .15s,box-shadow .15s;}
+  .searchbox input{scroll-margin-top:170px;}
+  .searchbox input::placeholder{color:var(--text-tertiary);}
+  .searchbox input:focus{border-color:var(--accent);box-shadow:0 0 0 5px rgba(74,84,255,.12),var(--shadow-md);}
+  .searchbox .clear{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;}
+  .searchbox .clear button{border:none;background:var(--surface-2);color:var(--text-secondary);font-size:12px;font-weight:600;border-radius:var(--radius-full);padding:7px 12px;cursor:pointer;}
+  .searchbox .clear button:hover{background:var(--accent-soft);color:var(--accent-strong);}
+  .suggest{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;max-width:860px;}
+  .suggest .lbl{font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text-tertiary);margin-right:2px;}
+  .suggest button{font-size:12.5px;font-weight:500;color:var(--accent-strong);background:var(--accent-soft);border:1px solid transparent;border-radius:var(--radius-full);padding:6px 12px;cursor:pointer;transition:border-color .15s;}
+  .suggest button:hover{border-color:var(--accent);}
+
+  .search-body{padding:8px 0 72px;}
+  .catchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+  .catchips .chip{font-size:12.5px;padding:7px 13px;}
+  .catchips .chip .n{font-family:var(--font-mono);font-size:11px;opacity:.7;margin-left:4px;}
+  .result-meta{font-size:13px;color:var(--text-secondary);margin-bottom:14px;}
+  .result-meta b{color:var(--text);}
+  .result-meta .partial{color:var(--warning);}
+  .results{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:900px){.results{grid-template-columns:1fr;}}
+  .result{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px;animation:fadeUp .25s ease both;}
+  .result:hover{border-color:var(--border-strong);box-shadow:var(--shadow-md);}
+  .result .rcat{align-self:flex-start;}
+  .result h3{font-size:16px;line-height:1.35;}
+  .result .rbody{font-size:13.5px;color:var(--text-secondary);font-weight:300;line-height:1.6;}
+  .result .pitchline p{font-size:13px;}
+  .result .rlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px;}
+  .result .rlinks a{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-full);padding:6px 12px;transition:border-color .15s,background .15s;}
+  .result .rlinks a:hover{border-color:var(--accent);background:var(--accent-soft);}
+  mark{background:#FFF1B8;color:inherit;border-radius:3px;padding:0 1px;}
+  .pitchline mark{background:rgba(255,241,184,.22);color:#fff;}
+  .hero .stat-row{margin-top:52px;}
+  .empty{grid-column:1/-1;text-align:center;padding:48px 24px;background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius-lg);}
+  .empty h3{margin-bottom:6px;}
+  .empty p{font-size:13.5px;color:var(--text-secondary);font-weight:300;max-width:520px;margin:0 auto;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="Voltar ao HUB">
+      <img src="../assets/img/logo-suri-shop.png" alt="Suri Shop by TOTVS"/>
+      <div class="crumb"><div><div class="crumb-title">Acervo Suri</div><div class="crumb-sub">Conhecimento de produto · HUB de Vendas</div></div></div>
+    </a>
+    <div class="nav-actions">
+      <span class="user-pill hide-sm" data-user-pill hidden></span>
+      <a class="btn btn-ghost btn-sm" href="../index.html">← Voltar ao HUB</a>
+    </div>
+  </div>
+</header>
+
+<div class="subbar">
+  <div class="wrap">
+    <div class="segtabs" role="tablist" aria-label="Acervo">
+      <button class="segtab" role="tab" data-tab="acervo" id="tabbtn-acervo" aria-controls="tab-acervo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>Acervo
+      </button>
+      <button class="segtab" role="tab" data-tab="pesquisar" id="tabbtn-pesquisar" aria-controls="tab-pesquisar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Pesquisar <kbd class="hide-sm" title="Atalho: tecla /">/</kbd>
+      </button>
+    </div>
+    <nav class="secnav" id="secnav" aria-label="Seções do Acervo">
+      <a href="#sec-porque" data-sec="sec-porque">Oportunidade</a>
+      <a href="#sec-funciona" data-sec="sec-funciona">Como funciona</a>
+      <a href="#sec-habilidades" data-sec="sec-habilidades">Habilidades</a>
+      <a href="#sec-loja" data-sec="sec-loja">A loja</a>
+      <a href="#sec-aprender" data-sec="sec-aprender">Aprenda a usar</a>
+      <a href="#sec-painel" data-sec="sec-painel">Métricas</a>
+      <a href="#sec-calculadora" data-sec="sec-calculadora">Calculadora</a>
+      <a href="#sec-apresentacoes" data-sec="sec-apresentacoes">Apresentações</a>
+      <a href="#sec-demos" data-sec="sec-demos">Demos</a>
+      <a href="#sec-playbook" data-sec="sec-playbook">Playbook</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ ABA: ACERVO ============ -->
+<div class="tabpanel" id="tab-acervo" role="tabpanel" aria-labelledby="tabbtn-acervo">
+  <main>
+      <!-- HERO -->
+      <section class="hero" id="sec-topo">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="eyebrow"><span class="dot"></span>Acervo Suri · Conhecimento de produto</span>
+            <h1>O WhatsApp do seu cliente<br>virou <span class="grad-text">loja, atendimento e time de vendas.</span></h1>
+            <p class="lede">Suri Shop by TOTVS transforma a conversa de WhatsApp que sua base já usa em um canal completo: atendimento com IA, fila organizada, catálogo, pagamento e logística — tudo sem sair do chat. Este acervo reúne o que você precisa saber para levar essa conversa aos seus clientes.</p>
+            <div class="hero-ctas">
+              <a href="#sec-habilidades" class="btn btn-primary">Ver argumentos de venda</a>
+              <a href="#sec-playbook" class="btn btn-ghost">Ir direto ao playbook</a>
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="wa-badge"><span class="wa-dot"></span>Canal: WhatsApp</div>
+            <div class="chat">
+              <div class="bubble in">Vocês têm esse tênis no 42?</div>
+              <div class="bubble out">Tenho sim! Deixo aqui no catálogo pra você ver as opções e já finalizar 🙂</div>
+              <div class="bubble shop"><span class="tag">Suri Shop · Catálogo</span>Tênis Runner 42 — 3 cores disponíveis · Cupom PRIMEIRACOMPRA aplicado</div>
+              <div class="bubble in">Perfeito, quero o preto. Como pago?</div>
+            </div>
+            <div class="sold">
+              <span class="k">Pedido fechado</span>
+              <span class="v">dentro do WhatsApp →</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <div class="stat-row">
+            <div class="cell"><span class="num">+3 mil clientes</span><span class="lbl">Usam a Suri Shop hoje, em todos os estados brasileiros</span></div>
+            <div class="cell"><span class="num">+50 Mi pessoas</span><span class="lbl">Já foram atendidas pela plataforma</span></div>
+            <div class="cell"><span class="num">90% dos atendimentos</span><span class="lbl">Já acontecem com apoio de IA generativa</span></div>
+            <div class="cell"><span class="num">Top 3 Meta BSP</span><span class="lbl">Em ascensão na América Latina — parceiro Select da Meta</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PORQUE -->
+      <section class="section" id="sec-porque">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>Por que isso interessa pra RD</span>
+            <h2>Sua base já está na conversa. Falta só vender por lá.</h2>
+            <p class="sub">O time de RD já entende o cliente que vive de funil, campanha e recorrência. Suri Shop entra como a próxima etapa natural dessa relação: o canal onde o brasileiro já conversa vira também o canal onde ele compra.</p>
+          </div>
+          <div class="pillars">
+            <div class="pillar">
+              <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20" stroke="#4A54FF" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="#4A54FF" stroke-width="1.6"/></svg></div>
+              <span class="num">01</span>
+              <h3>Receita nova na mesma base</h3>
+              <p>Nenhuma prospecção do zero: é a carteira que a RD já atende recebendo um segundo motivo de contrato — vender direto no canal que ela já usa pra se comunicar com os clientes dela.</p>
+            </div>
+            <div class="pillar">
+              <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12c2-6 6-9 8-9s6 3 8 9c-2 6-6 9-8 9s-6-3-8-9Z" stroke="#4A54FF" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="#4A54FF"/></svg></div>
+              <span class="num">02</span>
+              <h3>Categoria que já mudou de canal</h3>
+              <p>O consumidor brasileiro já pesquisa, tira dúvida e compra por WhatsApp. Suri Shop não pede pra criar esse hábito no cliente final — só organiza uma conversa que já está acontecendo.</p>
+            </div>
+            <div class="pillar">
+              <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2.5" stroke="#4A54FF" stroke-width="1.6"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" stroke="#4A54FF" stroke-width="1.6"/></svg></div>
+              <span class="num">03</span>
+              <h3>Produto completo, não só chatbot</h3>
+              <p>Não é "mais um bot de atendimento": é atendimento + IA + catálogo + pagamento + logística no mesmo fluxo. O ticket da venda é maior porque o escopo da solução também é.</p>
+            </div>
+          </div>
+          <div class="rd-callout">
+            <div class="rd-callout-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.3C.3 7.7 2.4 4 6.2 4c2 0 3.5 1 5.8 3.4C14.3 5 15.8 4 17.8 4 21.6 4 23.7 7.7 22 11.7 19.5 16.4 12 21 12 21Z" stroke="#4A54FF" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+            <div>
+              <b>Não é só analogia — já existe integração oficial com RD Station Marketing.</b>
+              <span>A própria apresentação institucional da Suri Shop lista a integração com RD Station Marketing entre os recursos do módulo de Marketing, ao lado de Anúncios Click-to-WhatsApp e integração com Pixel/Gerenciador de Anúncios. Pra carteira de RD, isso é upsell natural — não um produto de outra casa.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMO FUNCIONA -->
+      <section class="section tight" id="sec-funciona">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>O mecanismo</span>
+            <h2>Como a conversa vira venda</h2>
+            <p class="sub">Quatro camadas, um único chat. É isso que você está de fato vendendo — não um recurso isolado.</p>
+          </div>
+          <div class="flow">
+            <div class="flow-step on">
+              <div class="top"><div class="n">1</div><div class="flow-line"></div></div>
+              <div class="flow-card">
+                <h4>Cliente escreve</h4>
+                <p>O contato chega pelo WhatsApp — número já conhecido, sem app novo pra baixar nem fricção de cadastro.</p>
+                <span class="who">Fluxos</span>
+              </div>
+            </div>
+            <div class="flow-step on">
+              <div class="top"><div class="n">2</div><div class="flow-line"></div></div>
+              <div class="flow-card">
+                <h4>IA e fila organizam</h4>
+                <p>Suri Assistant tira dúvidas de processo, e a Distribuição de Atendimento envia pro agente certo — sem fila parada.</p>
+                <span class="who">Habilidades</span>
+              </div>
+            </div>
+            <div class="flow-step on">
+              <div class="top"><div class="n">3</div><div class="flow-line"></div></div>
+              <div class="flow-card">
+                <h4>Catálogo apresenta</h4>
+                <p>Produto, coleção e desconto aparecem dentro do próprio chat — preço sempre atualizado, nunca "chutado" pela IA.</p>
+                <span class="who">Suri Shop</span>
+              </div>
+            </div>
+            <div class="flow-step on">
+              <div class="top"><div class="n">4</div></div>
+              <div class="flow-card">
+                <h4>Pagamento fecha</h4>
+                <p>Gateway, cupom e hub de logística concluem a venda sem transferir o cliente pra outro app ou site.</p>
+                <span class="who">Suri Provider</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANTES/DEPOIS -->
+      <section class="section tight" id="sec-compare">
+        <div class="wrap">
+          <div class="compare fade-in">
+            <div class="compare-switch">
+              <span class="lbl active" id="lbl-antes">Sem Suri Shop</span>
+              <div class="toggle" id="cmp-toggle"><div class="knob"></div></div>
+              <span class="lbl" id="lbl-depois">Com Suri Shop</span>
+            </div>
+            <div class="compare-body">
+              <ul class="compare-list" id="cmp-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HABILIDADES -->
+      <section class="section" id="sec-habilidades">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>Argumentos de venda</span>
+            <h2>As 6 habilidades que sustentam o discurso comercial</h2>
+            <p class="sub">Cada habilidade é um recurso real da plataforma — e também um motivo concreto pra fechar. Clique em cada card pra ver o argumento pronto e uma frase que você pode copiar direto pra conversa.</p>
+          </div>
+          <div class="chips" id="chips">
+            <div class="chip active" data-filter="todas">Todas</div>
+            <div class="chip" data-filter="ia">Atendimento com IA</div>
+            <div class="chip" data-filter="operacao">Operação sem fricção</div>
+            <div class="chip" data-filter="resultado">Prova de resultado</div>
+          </div>
+          <div class="skill-grid" id="skillGrid"></div>
+        </div>
+      </section>
+
+      <!-- A LOJA -->
+      <section class="section" id="sec-loja">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>O coração comercial</span>
+            <h2>Suri Shop: a loja que vive dentro do WhatsApp</h2>
+            <p class="sub">Enquanto as habilidades sustentam o atendimento, é o Suri Provider que fecha a venda: catálogo, pagamento, logística e campanhas de reativação — todos falando a língua de quem já vive de funil.</p>
+          </div>
+          <div class="shoptabs" id="shoptabs">
+            <button class="shoptab active" data-tab="catalogo">Catálogo</button>
+            <button class="shoptab" data-tab="pagamento">Pagamento</button>
+            <button class="shoptab" data-tab="logistica">Logística</button>
+            <button class="shoptab" data-tab="campanhas">Campanhas</button>
+          </div>
+
+          <div class="shoppanel active" data-panel="catalogo">
+            <div>
+              <h3>Vitrine completa, sem sair do chat</h3>
+              <p class="lede">O cliente final monta loja, categorias, produtos, coleções e descontos — e tudo isso aparece dentro da própria conversa de WhatsApp, como se fosse um vendedor mostrando o produto na tela.</p>
+              <ul class="featlist">
+                <li><div class="dot"></div><div><b>Loja e categorias</b><span>Organização por segmento, igual a um e-commerce — só que dentro do chat.</span></div></li>
+                <li><div class="dot"></div><div><b>Coleções e descontos</b><span>Campanhas sazonais e cupons aplicados na própria jornada de compra, validados antes do pagamento.</span></div></li>
+                <li><div class="dot"></div><div><b>Preço sempre certo</b><span>A IA nunca "chuta" valor — ela direciona pro catálogo, que é a fonte oficial de preço.</span></div></li>
+              </ul>
+            </div>
+            <div class="shopvisual">
+              <div class="vt">Argumento pra cliente</div>
+              <div class="pitchline"><p>"Você já monta campanha pra atrair o cliente. Agora ele fecha a compra sem sair da conversa que você criou."</p><button class="copy-btn" data-copy="Você já monta campanha pra atrair o cliente. Agora ele fecha a compra sem sair da conversa que você criou.">Copiar</button></div>
+            </div>
+          </div>
+
+          <div class="shoppanel" data-panel="pagamento">
+            <div>
+              <h3>Múltiplos gateways, uma jornada só</h3>
+              <p class="lede">O lojista integra diferentes gateways de pagamento e decide qual usar por loja ou por forma de pagamento — o cliente final só vê uma compra simples e no mesmo lugar.</p>
+              <ul class="featlist">
+                <li><div class="dot"></div><div><b>Gateway por loja ou forma de pagamento</b><span>Flexibilidade pra negociar taxa e operar com o provedor que já usa.</span></div></li>
+                <li><div class="dot"></div><div><b>Cupom validado na jornada</b><span>Desconto conferido automaticamente antes de fechar — sem digitação manual do atendente.</span></div></li>
+              </ul>
+            </div>
+            <div class="shopvisual">
+              <div class="vt">Argumento pra cliente</div>
+              <div class="pitchline"><p>"O pagamento acontece dentro do WhatsApp. Nenhum cliente some no meio do caminho pra outro app."</p><button class="copy-btn" data-copy="O pagamento acontece dentro do WhatsApp. Nenhum cliente some no meio do caminho pra outro app.">Copiar</button></div>
+            </div>
+          </div>
+
+          <div class="shoppanel" data-panel="logistica">
+            <div>
+              <h3>Entrega conectada, sem configurar nada à mão</h3>
+              <p class="lede">A API de logística integra a Suri Shop diretamente a hubs de entrega — o pedido fechado no chat já nasce com frete calculado e rastreável.</p>
+              <ul class="featlist">
+                <li><div class="dot"></div><div><b>Integração direta a hub de entrega</b><span>Sem planilha, sem processo manual pra calcular frete ou etiquetar pedido.</span></div></li>
+                <li><div class="dot"></div><div><b>Menos operação pro time do cliente</b><span>Argumento forte pra quem hoje já vende por WhatsApp "no manual", copiando e colando endereço.</span></div></li>
+              </ul>
+            </div>
+            <div class="shopvisual">
+              <div class="vt">Argumento pra cliente</div>
+              <div class="pitchline"><p>"Hoje sua equipe copia endereço à mão? A logística entra automática assim que o pedido fecha."</p><button class="copy-btn" data-copy="Hoje sua equipe copia endereço à mão? A logística entra automática assim que o pedido fecha.">Copiar</button></div>
+            </div>
+          </div>
+
+          <div class="shoppanel" data-panel="campanhas">
+            <div>
+              <h3>A parte que a RD já domina de olhos fechados</h3>
+              <p class="lede">Disparo de mensagens em massa por planilha, com template aprovado pelo WhatsApp, acompanhamento de entrega/leitura/resposta em tempo real e tags por campanha. É funil, só que dentro do chat.</p>
+              <ul class="featlist">
+                <li><div class="dot"></div><div><b>Planilha vira disparo segmentado</b><span>Mesma lógica de lista da RD, aplicada a um canal com taxa de abertura muito maior que e-mail.</span></div></li>
+                <li><div class="dot"></div><div><b>Métricas em tempo real</b><span>Entrega, leitura e resposta acompanhadas por campanha — prova de resultado imediata pro cliente.</span></div></li>
+              </ul>
+            </div>
+            <div class="shopvisual">
+              <div class="vt">Argumento pra cliente</div>
+              <div class="pitchline"><p>"É a mesma régua de campanha que você já roda — só que no canal com a maior taxa de abertura que existe hoje."</p><button class="copy-btn" data-copy="É a mesma régua de campanha que você já roda — só que no canal com a maior taxa de abertura que existe hoje.">Copiar</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APRENDER -->
+      <section class="section" id="sec-aprender">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>Vitrine técnica</span>
+            <h2>Aprenda a usar a plataforma de verdade</h2>
+            <p class="sub">Antes de vender, vale conhecer por dentro. As telas abaixo são print real da plataforma, e os vídeos são os tutoriais oficiais da Suri — a mesma trilha que um implantador segue.</p>
+          </div>
+          <div class="learntabs" id="learntabs">
+            <button class="learntab active" data-ltab="jornada">Jornada Suri Shop</button>
+            <button class="learntab" data-ltab="fluxos">Como construir Fluxos</button>
+            <button class="learntab" data-ltab="ia">Suri Assistant (IA)</button>
+            <button class="learntab" data-ltab="campanhas">Como fazer Campanhas</button>
+          </div>
+
+          <!-- JORNADA -->
+          <div class="learnpanel active" data-lpanel="jornada">
+            <p class="learn-intro">A trilha de onboarding oficial da Suri Shop, em 5 vídeos curtos — do conceito ao cadastro de produtos, coleções e descontos. É a ordem que qualquer cliente novo segue nas primeiras semanas.</p>
+            <div class="videos-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:0;">
+              <a class="video-card" href="https://youtu.be/IjElN1Jt2ow" target="_blank" rel="noopener">
+                <div class="thumb"><img src="img/thumb-o-que-e.jpg" alt=""><div class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                <div class="meta"><span class="src">YouTube · 1</span><span class="ttl">O que é Suri Shop?</span></div>
+              </a>
+              <a class="video-card" href="https://youtu.be/rdoM-wql0fk" target="_blank" rel="noopener">
+                <div class="thumb"><img src="img/thumb-dicionario.jpg" alt=""><div class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                <div class="meta"><span class="src">YouTube · 2</span><span class="ttl">Dicionário Suri Shop</span></div>
+              </a>
+              <a class="video-card" href="https://youtu.be/bUNppfE3nnI" target="_blank" rel="noopener">
+                <div class="thumb"><img src="img/thumb-produtos.jpg" alt=""><div class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                <div class="meta"><span class="src">YouTube · 3</span><span class="ttl">Cadastro de Produtos e Categorias</span></div>
+              </a>
+              <a class="video-card" href="https://youtu.be/8WqKdGdqLVs" target="_blank" rel="noopener">
+                <div class="thumb"><img src="img/thumb-colecoes.jpg" alt=""><div class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                <div class="meta"><span class="src">YouTube · 4</span><span class="ttl">Criação de Coleções</span></div>
+              </a>
+              <a class="video-card" href="https://youtu.be/5Wh7qpKmmE4" target="_blank" rel="noopener" style="grid-column:1/-1;">
+                <div class="thumb"><img src="img/thumb-descontos.jpg" alt=""><div class="play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                <div class="meta"><span class="src">YouTube · 5</span><span class="ttl">Cadastro de Descontos</span></div>
+              </a>
+            </div>
+          </div>
+
+          <!-- FLUXOS -->
+          <div class="learnpanel" data-lpanel="fluxos">
+            <div class="learn-body">
+              <div>
+                <p class="learn-intro" style="margin-bottom:16px;">É aqui que o administrador desenha o menu de atendimento do chatbot: balões com <b>gatilhos</b> (o que o cliente diz) e <b>ações</b> (o que o chatbot faz em resposta).</p>
+                <div class="learn-key">
+                  <div class="k">3 tipos de gatilho</div>
+                  <ul>
+                    <li><b>Frases de treino (PLN)</b> — reconhece variações, não exige texto idêntico</li>
+                    <li><b>Anúncios Meta</b> — contatos vindos de Click-to-WhatsApp</li>
+                    <li><b>Webhooks</b> — sistemas externos disparando o fluxo</li>
+                  </ul>
+                </div>
+                <div class="taglist">
+                  <span>Enviar texto</span><span>Enviar mídia</span><span>Localização</span><span>Capturar dado</span><span>Botões</span><span>Lista</span><span>Transferir</span><span>Ir para fluxo</span>
+                </div>
+                <div class="videos-row">
+                  <span class="vrlbl">Tutoriais oficiais</span>
+                  <a class="video-card" href="https://www.loom.com/share/dc84d1d6c24a422093da37c70b79a3c2" target="_blank" rel="noopener">
+                    <div class="thumb"><div class="play" style="position:static; width:100%; height:100%;"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                    <div class="meta"><span class="src">Loom</span><span class="ttl">Como Construir um Fluxo de Atendimento</span></div>
+                  </a>
+                  <a class="video-card" href="https://www.loom.com/share/165a1f0d8dec45428a9acf70dee7c38e" target="_blank" rel="noopener">
+                    <div class="thumb"><div class="play" style="position:static; width:100%; height:100%;"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                    <div class="meta"><span class="src">Loom</span><span class="ttl">Como Configurar um Fluxo Simples</span></div>
+                  </a>
+                </div>
+              </div>
+              <div class="learn-visual">
+                <figure class="shot-frame">
+                  <div class="chrome"><span></span><span></span><span></span></div>
+                  <img src="img/flow-canvas.png" alt="Canvas de construção de fluxo com bloco de gatilho">
+                  <figcaption>Editor visual de fluxo — cada balão é um passo do atendimento</figcaption>
+                </figure>
+                <div class="shot-grid-2">
+                  <figure class="shot-frame"><img src="img/flow-action-botoes.png" alt="Ação: enviar botões"><figcaption>Ação · Botões</figcaption></figure>
+                  <figure class="shot-frame"><img src="img/flow-action-lista.png" alt="Ação: enviar lista"><figcaption>Ação · Lista</figcaption></figure>
+                  <figure class="shot-frame"><img src="img/flow-action-capturar.png" alt="Ação: capturar dado"><figcaption>Ação · Capturar dado</figcaption></figure>
+                  <figure class="shot-frame"><img src="img/flow-action-localizacao.png" alt="Ação: enviar localização"><figcaption>Ação · Localização</figcaption></figure>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- IA -->
+          <div class="learnpanel" data-lpanel="ia">
+            <div class="learn-body">
+              <div>
+                <p class="learn-intro" style="margin-bottom:16px;">Configuração guiada em <b>Habilidades &gt; Perfil</b>: tom de voz, instruções por tópico, base de conhecimento e temperatura — tudo pela própria plataforma, sem time técnico dedicado.</p>
+                <div class="learn-key">
+                  <div class="k">6 tons de comunicação prontos</div>
+                  <ul>
+                    <li>Formal e Institucional · Leve e Profissional · Educacional e Profissional</li>
+                    <li>Descontraído e Jovial · Motivacional e Inspirador · Técnico e Detalhista</li>
+                  </ul>
+                </div>
+                <div class="learn-key" style="margin-top:10px;">
+                  <div class="k">Regra de segurança embutida</div>
+                  <ul>
+                    <li>"Você deve basear suas respostas <b>exclusivamente</b> nas informações da base de conhecimento" — nunca no treinamento geral da IA</li>
+                    <li>Temperatura ajustável de Conciso a Criativo — conforme o risco do segmento (jurídico/saúde pedem mais precisão)</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="learn-visual">
+                <figure class="shot-frame">
+                  <div class="chrome"><span></span><span></span><span></span></div>
+                  <img src="img/assistant-nav.png" alt="Menu lateral: Habilidades > Perfil > Suri Shop Assistant">
+                  <figcaption>Onde configurar — Habilidades &gt; Perfil</figcaption>
+                </figure>
+                <figure class="shot-frame"><img src="img/assistant-tom.png" alt="Seleção de tom de comunicação do assistente"><figcaption>Estilo — 6 tons de voz selecionáveis</figcaption></figure>
+                <figure class="shot-frame"><img src="img/assistant-temperatura.png" alt="Slider de temperatura da IA"><figcaption>Temperatura — de conciso a criativo</figcaption></figure>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAMPANHAS -->
+          <div class="learnpanel" data-lpanel="campanhas">
+            <div class="learn-body">
+              <div>
+                <p class="learn-intro" style="margin-bottom:16px;">Disparo em massa por planilha, com template aprovado pelo WhatsApp e acompanhamento de entrega, leitura e resposta em tempo real — a régua de funil que a RD já domina, aplicada ao WhatsApp.</p>
+                <div class="learn-key">
+                  <div class="k">Passo a passo</div>
+                  <ul>
+                    <li>Baixar planilha modelo e organizar contatos (coluna "Número" + variáveis)</li>
+                    <li>Selecionar um template já aprovado pela API do WhatsApp</li>
+                    <li>Enviar na hora ou agendar, e configurar resposta por botão</li>
+                    <li>Acompanhar entregues, lidos e respondidos em tempo real</li>
+                  </ul>
+                </div>
+                <div class="taglist"><span>Só cobra o que é entregue</span><span>Imagem, vídeo ou PDF</span><span>Tags por campanha</span></div>
+                <div class="videos-row">
+                  <span class="vrlbl">Tutoriais oficiais</span>
+                  <a class="video-card" href="https://www.loom.com/share/3369048951444cf9a5286137a7602131" target="_blank" rel="noopener">
+                    <div class="thumb"><div class="play" style="position:static; width:100%; height:100%;"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                    <div class="meta"><span class="src">Loom</span><span class="ttl">Configuração das Campanhas</span></div>
+                  </a>
+                  <a class="video-card" href="https://www.loom.com/share/ea21b59f6fb14968b96c78ecbba79307" target="_blank" rel="noopener">
+                    <div class="thumb"><div class="play" style="position:static; width:100%; height:100%;"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7Z"/></svg></div></div>
+                    <div class="meta"><span class="src">Loom</span><span class="ttl">Fluxo de Campanhas com Botões, Gatilhos e Tags</span></div>
+                  </a>
+                </div>
+              </div>
+              <div class="learn-visual">
+                <figure class="shot-frame">
+                  <div class="chrome"><span></span><span></span><span></span></div>
+                  <img src="img/campanha-nova.png" alt="Formulário de criação de nova campanha">
+                  <figcaption>Criando uma campanha nova</figcaption>
+                </figure>
+                <figure class="shot-frame"><img src="img/campanha-relatorio.png" alt="Relatório de campanha com métricas reais de envio"><figcaption>Relatório real — 961 contatos, 788 entregues, 325 lidos</figcaption></figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAINEL / MÉTRICAS -->
+      <section class="section" id="sec-painel">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>Prova de resultado</span>
+            <h2>Dá pra defender o contrato com número, não com promessa</h2>
+            <p class="sub">Todo executivo de RD já ouviu "isso funciona mesmo?" na mesa do cliente. Suri Shop responde com painel nativo — três indicadores de atendimento e um extrato completo de consumo.</p>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi">
+              <span class="abbr">TME</span>
+              <h3 style="margin-bottom:8px;">Tempo Médio de Espera</h3>
+              <p>Quanto tempo, em média, o cliente aguarda até o <strong>primeiro atendimento</strong>. É o número que mostra se a fila está andando.</p>
+            </div>
+            <div class="kpi">
+              <span class="abbr">TMR</span>
+              <h3 style="margin-bottom:8px;">Tempo Médio de Resposta</h3>
+              <p>Quanto tempo o agente leva pra <strong>responder cada mensagem</strong> durante a conversa inteira — a régua de agilidade do time.</p>
+            </div>
+            <div class="kpi">
+              <span class="abbr">TMA</span>
+              <h3 style="margin-bottom:8px;">Tempo Médio de Atendimento</h3>
+              <p>Quanto tempo o agente fica <strong>com o cliente</strong>, do início ao fim do atendimento — mede eficiência, não só velocidade.</p>
+            </div>
+          </div>
+          <div class="reports">
+            <div class="vt">Extrato de conversas · 6 relatórios nativos</div>
+            <div class="rep-grid">
+              <div class="rep-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6"/></svg>Extrato Receptivos</div>
+              <div class="rep-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6"/></svg>Extrato Ativos</div>
+              <div class="rep-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6"/></svg>Receptivos por Canal</div>
+              <div class="rep-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6"/></svg>Receptivos por Depto.</div>
+              <div class="rep-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6"/></svg>Ativos por Template</div>
+              <div class="rep-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="1.6"/></svg>Ativos por Canal</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORA -->
+      <section class="section tight" id="sec-calculadora">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>Ferramenta de conversa comercial</span>
+            <h2>Estimador de oportunidade</h2>
+            <p class="sub">Use ao vivo numa call com o cliente: ajuste os números da realidade dele e mostre, em tempo real, o tamanho do volume que pode passar a fechar dentro do próprio WhatsApp.</p>
+          </div>
+          <div class="calc fade-in">
+            <div class="calc-grid">
+              <div class="calc-inputs">
+                <div class="calc-field">
+                  <div class="fh"><label for="rConv">Conversas de venda por mês</label><span class="val" id="vConv">1.200</span></div>
+                  <input type="range" id="rConv" min="100" max="10000" step="50" value="1200">
+                  <div class="hint">Quantos contatos de intenção de compra o cliente recebe hoje no WhatsApp.</div>
+                </div>
+                <div class="calc-field">
+                  <div class="fh"><label for="rTicket">Ticket médio (R$)</label><span class="val" id="vTicket">R$ 180</span></div>
+                  <input type="range" id="rTicket" min="30" max="2000" step="10" value="180">
+                  <div class="hint">Valor médio de pedido do negócio do cliente.</div>
+                </div>
+                <div class="calc-field">
+                  <div class="fh"><label for="rConv2">% que hoje se perde por fricção</label><span class="val" id="vConv2">35%</span></div>
+                  <input type="range" id="rConv2" min="5" max="70" step="1" value="35">
+                  <div class="hint">Conversas que esfriam por demora, fila ou troca de canal até fechar — ajuste com o que o cliente contar.</div>
+                </div>
+              </div>
+              <div class="calc-output">
+                <div class="row"><span class="k">Conversas hoje perdidas / mês</span><span class="v" id="oPerdidas">—</span></div>
+                <div class="row"><span class="k">Recuperáveis com Suri Shop*</span><span class="v" id="oRecuperaveis">—</span></div>
+                <div class="hero-out">
+                  <div class="k">Receita potencial recuperada / mês</div>
+                  <div class="v" id="oReceita">—</div>
+                </div>
+                <div class="calc-disclaimer">*Estimativa ilustrativa para apoiar a conversa comercial, considerando metade da fricção reportada como recuperável ao eliminar fila, demora e troca de canal. Não é uma promessa de resultado — valide sempre as premissas com o cliente.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- APRESENTAÇÕES -->
+      <section class="section tight" id="sec-apresentacoes">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>Material pronto pra usar</span>
+            <h2>Apresentações oficiais para levar à reunião</h2>
+            <p class="sub">Dois decks prontos, um pra cada motivo de contrato — escolha conforme a dor do cliente é vender mais ou atender melhor.</p>
+          </div>
+          <div class="deck-grid">
+            <div class="deck-card">
+              <div class="deck-cover">
+                <img src="img/slide-cover.png" alt="Capa da apresentação Suri Shop">
+                <div class="stack">
+                  <img src="img/slide-numeros.png" alt="Slide Suri em números">
+                  <img src="img/slide-rd.png" alt="Slide Suri Shop e RD Station">
+                </div>
+              </div>
+              <div class="deck-body">
+                <span class="deck-audience">Para clientes que querem vender no WhatsApp</span>
+                <h3>Apresentação Suri Shop</h3>
+                <p>O deck institucional: números da Suri (+3 mil clientes, +50 Mi pessoas atendidas), parceria Select da Meta e a ponte oficial com o ecossistema RD Station.</p>
+                <div class="deck-warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="flex-shrink:0; margin-top:1px;"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="#7A5308" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Link desta apresentação em validação com o time. Enquanto isso, use as imagens acima ou a apresentação Serviços.</span></div>
+              </div>
+            </div>
+
+            <div class="deck-card">
+              <div class="deck-cover">
+                <img src="img/slide-rd.png" alt="Capa da apresentação Suri Shop Serviços">
+                <div class="stack">
+                  <img src="img/slide-numeros.png" alt="Slide Suri em números">
+                  <img src="img/slide-jornada.png" alt="Slide jornada de implantação">
+                </div>
+              </div>
+              <div class="deck-body">
+                <span class="deck-audience">Para clientes que querem atender mais e melhor</span>
+                <h3>Apresentação Suri Shop Serviços</h3>
+                <p>Foco em atendimento: framework Centralizar → Atender → Metrificar → Escalar, prova social (Pague Menos, Porsche, Sicoob, Sebrae) e o cronograma oficial de implantação em até 30 dias.</p>
+                <div class="deck-actions">
+                  <a class="btn btn-primary" href="https://docs.google.com/presentation/d/1cwuujgD_vv9nz-P-mSWnQAmvHUnhgJqhKmkLXZtUlo0/edit?usp=sharing" target="_blank" rel="noopener">Abrir apresentação completa ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEMOS INTERATIVAS -->
+      <section class="section tight" id="sec-demos">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>Pra mandar direto pro lead</span>
+            <h2>Demos interativas — o cliente navega sozinho</h2>
+            <p class="sub">Nenhuma reunião marcada, nenhum print estático: o lead clica e explora a plataforma real no próprio ritmo dele. Copie o link e mande na conversa, ou anexe no e-mail de follow-up.</p>
+          </div>
+          <div class="demo-grid">
+            <div class="demo-card">
+              <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke="#4A54FF" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+              <div>
+                <span class="deck-audience">Para clientes que querem atender mais e melhor</span>
+                <h3>Suri Shop Serviços</h3>
+              </div>
+              <p>Demo guiada do atendimento completo: fila organizada, Suri Assistant respondendo com base de conhecimento própria e o painel de métricas em ação.</p>
+              <div class="demo-url">
+                <span>app.getdemo.com.br/d/demogeralsuri</span>
+                <button class="copy-btn copy-btn-light" data-copy="https://app.getdemo.com.br/d/demogeralsuri">Copiar</button>
+              </div>
+              <div class="demo-actions">
+                <a class="btn btn-primary" href="https://app.getdemo.com.br/d/demogeralsuri" target="_blank" rel="noopener">Abrir demo ↗</a>
+              </div>
+            </div>
+
+            <div class="demo-card">
+              <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2.5" stroke="#4A54FF" stroke-width="1.6"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" stroke="#4A54FF" stroke-width="1.6"/></svg></div>
+              <div>
+                <span class="deck-audience">Para clientes que querem vender no WhatsApp</span>
+                <h3>Suri Shop Commerce</h3>
+              </div>
+              <p>Demo guiada da loja dentro do WhatsApp: catálogo, cupom validado na jornada e fechamento de pedido sem sair da conversa.</p>
+              <div class="demo-url">
+                <span>app.getdemo.com.br/d/overviewsurishop1</span>
+                <button class="copy-btn copy-btn-light" data-copy="https://app.getdemo.com.br/d/overviewsurishop1">Copiar</button>
+              </div>
+              <div class="demo-actions">
+                <a class="btn btn-primary" href="https://app.getdemo.com.br/d/overviewsurishop1" target="_blank" rel="noopener">Abrir demo ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLAYBOOK -->
+      <section class="section" id="sec-playbook">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow"><span class="dot"></span>Na prática</span>
+            <h2>Playbook rápido pra primeira conversa</h2>
+            <p class="sub">Perguntas de descoberta pra entender a dor do cliente, e as objeções mais comuns já com resposta pronta.</p>
+          </div>
+          <div class="cronograma">
+            <div class="vt">Cronograma oficial de implantação</div>
+            <p>Use isso pra responder "dá trabalho implementar?" com data exata, não com "é rápido, confia": do kick-off ao Go Live são até 30 dias, com etapas e responsáveis já definidos.</p>
+            <img src="img/slide-jornada.png" alt="Jornada passo a passo: Kick-off, Reunião de Fluxos, Reunião de IA, Suri Shop, Treinamento e Conexão, Go Live">
+          </div>
+          <div class="pb-grid">
+            <div>
+              <h3 style="margin-bottom:14px; font-size:14px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.06em;">Perguntas de descoberta</h3>
+              <div class="discovery" id="discovery"></div>
+            </div>
+            <div>
+              <h3 style="margin-bottom:6px; font-size:14px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.06em;">Objeções comuns</h3>
+              <div id="faqlist"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+  </main>
+</div>
+
+<!-- ============ ABA: PESQUISAR ============ -->
+<div class="tabpanel" id="tab-pesquisar" role="tabpanel" aria-labelledby="tabbtn-pesquisar">
+  <section class="search-hero">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot"></span>Pesquisa no Acervo</span>
+      <h1>Pergunte qualquer coisa <span class="grad-text">sobre a Suri.</span></h1>
+      <p class="lede">Produto, IA, loja, campanhas, métricas, implantação, objeções e a nova cobrança da Meta: digite do jeito que o cliente perguntou e veja a resposta, a frase pronta e onde aprofundar.</p>
+      <div class="searchbox">
+        <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: a IA pode inventar preço? · quanto tempo leva a implantação?" aria-label="Pesquisar no Acervo Suri"/>
+        <div class="clear"><button type="button" id="qClear" hidden>Limpar</button></div>
+      </div>
+      <div class="suggest" id="suggest">
+        <span class="lbl">Buscas comuns</span>
+        <button type="button">IA inventa preço</button>
+        <button type="button">implantação</button>
+        <button type="button">pix</button>
+        <button type="button">teto de gasto</button>
+        <button type="button">whatsapp business</button>
+        <button type="button">RD Station</button>
+        <button type="button">CSAT</button>
+        <button type="button">demo</button>
+      </div>
+    </div>
+  </section>
+  <section class="search-body">
+    <div class="wrap">
+      <div class="catchips" id="catchips"></div>
+      <div class="result-meta" id="resultMeta" aria-live="polite"></div>
+      <div class="results" id="results"></div>
+    </div>
+  </section>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand"><img src="../assets/img/logo-suri-shop.png" alt="Suri Shop by TOTVS"/><span class="tag">Acervo Suri · Conhecimento de produto</span></div>
+    <div class="src">Fonte do produto: <a href="https://sejasuri.gitbook.io/centraldeajuda/habilidades" target="_blank" rel="noopener">Central de Ajuda Suri · Habilidades</a></div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    // ---------- DATA ----------
+    var skills = [
+      {
+        cat:'ia', catLabel:'Atendimento com IA',
+        title:'Suri Assistant (IA Generativa)',
+        what:'Assistente de IA treinada na base de conhecimento do cliente para tirar dúvidas de processo — não é robô genérico, é o processo da empresa em forma de conversa.',
+        arg:'É o argumento que responde "chatbot todo mundo tem". A configuração vem com boas práticas embutidas: tom de voz definido, base de conhecimento própria (PDF, DOC, site) e uma regra explícita de segurança — a IA nunca inventa preço, ela sempre direciona pro catálogo oficial. Isso é o que separa "IA que erra" de "IA que vende com segurança".',
+        pitch:'A IA não chuta preço nem promessa — ela segue exatamente a base de conhecimento de vocês, e delega venda pro catálogo, que é sempre a fonte oficial.',
+        tags:['Reduz carga do time','Configuração guiada','Segurança de marca']
+      },
+      {
+        cat:'operacao', catLabel:'Operação sem fricção',
+        title:'Distribuição de Atendimento',
+        what:'Também chamada de "Roleta": distribui os clientes automaticamente e em ordem entre os atendentes disponíveis, sem ninguém escolher manualmente quem atende quem.',
+        arg:'Fim do "sempre o mesmo atendente pega tudo". Dá pra priorizar quem está online, definir limite de atendimentos por agente e até manter a fila girando quando todo mundo está offline. É produtividade de time que o gestor sente no primeiro mês.',
+        pitch:'Ninguém mais escolhe manualmente quem atende. O sistema distribui, respeita limite por agente e garante que a fila nunca trava.',
+        tags:['Produtividade de time','Fila sempre girando','Sem favoritismo manual']
+      },
+      {
+        cat:'operacao', catLabel:'Operação sem fricção',
+        title:'Módulo de Horários',
+        what:'Define o horário de atendimento (quando o time responde) separado do horário de funcionamento (quando a empresa está aberta) — inclusive por departamento.',
+        arg:'Resolve uma dor universal de PME: cliente mandando mensagem de madrugada e ninguém sabendo se vai ser respondido. A mensagem automática de fora do horário já sai pronta, e as métricas do painel podem considerar só o horário real de atendimento — sem distorcer o TME com noite e fim de semana.',
+        pitch:'Fora do horário, o cliente recebe resposta na hora — mesmo sem ninguém online — e ainda sabe exatamente quando vai ser atendido.',
+        tags:['Por departamento','Métrica sem distorção','Zero mensagem no vácuo']
+      },
+      {
+        cat:'operacao', catLabel:'Operação sem fricção',
+        title:'Feriados',
+        what:'Mensagem automática para feriados, recessos, manutenções ou qualquer indisponibilidade programada — nacional, estadual, municipal ou interna da empresa.',
+        arg:'Não é só "feriado nacional": funciona pra ponto facultativo, recesso de fim de ano, manutenção programada. Reduz reclamação e retrabalho do time de suporte, porque o cliente já sabe o motivo e a previsão de volta antes mesmo de perguntar.',
+        pitch:'Todo período de indisponibilidade — feriado, recesso ou manutenção — já vem com aviso automático e previsão de retorno.',
+        tags:['Cobre qualquer pausa','Menos reclamação','Configuração única']
+      },
+      {
+        cat:'resultado', catLabel:'Prova de resultado',
+        title:'Pesquisa de Satisfação',
+        what:'Ao final de cada atendimento, o cliente recebe automaticamente uma pergunta pedindo nota de 1 a 5 — com regra de fallback configurável se ele não responder.',
+        arg:'É a métrica que fecha o argumento de venda com prova contínua: o cliente do seu cliente avalia toda conversa, e esse dado vira relatório pra defender renovação de contrato. Pode ser configurada por departamento, com ação diferente pra quem não responde.',
+        pitch:'Cada atendimento gera uma nota. Em três meses, vocês têm um histórico de CSAT pra mostrar em qualquer reunião de resultado.',
+        tags:['CSAT automático','Por departamento','Renovação mais fácil de defender']
+      },
+      {
+        cat:'ia', catLabel:'Atendimento com IA',
+        title:'Encerramento Automático',
+        what:'Se o cliente não responde depois de uma mensagem do atendente, a conversa é encerrada por inatividade e volta da fila de Atendimento pro Automático — com aviso educado ao cliente.',
+        arg:'Elimina o "atendimento fantasma" parado na fila há dias, que infla o tempo médio e trava relatório. É operação enxuta sem exigir disciplina manual do time — o sistema limpa sozinho.',
+        pitch:'Nenhuma conversa fica parada pra sempre esperando resposta. O sistema encerra com educação e libera o atendente pra quem está ativo.',
+        tags:['Fila sempre limpa','Métrica confiável','Zero esforço manual']
+      }
+    ];
+  
+    var iconPaths = {
+      ia: '<path d="M12 3v3M12 18v3M4.2 12H3M21 12h-1.2M5.6 5.6l1 1M17.4 17.4l1 1M17.4 6.6l1-1M6.6 17.4l-1 1" stroke="#4A54FF" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="4.2" stroke="#4A54FF" stroke-width="1.6"/>',
+      operacao: '<circle cx="12" cy="12" r="8.5" stroke="#4A54FF" stroke-width="1.6"/><path d="M12 7.5V12l3 2" stroke="#4A54FF" stroke-width="1.6" stroke-linecap="round"/>',
+      resultado: '<path d="M4 19V9M11 19V5M18 19v-7" stroke="#4A54FF" stroke-width="2" stroke-linecap="round"/>'
+    };
+    var catNames = {ia:'Atendimento com IA', operacao:'Operação sem fricção', resultado:'Prova de resultado'};
+  
+    var grid = document.getElementById('skillGrid');
+    skills.forEach(function(s, i){
+      var card = document.createElement('div');
+      card.className = 'skill-card';
+      card.dataset.cat = s.cat;
+      card.innerHTML =
+        '<button class="skill-head" data-i="'+i+'">' +
+          '<div class="skill-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none">'+iconPaths[s.cat]+'</svg></div>' +
+          '<div class="txt"><span class="cat">'+catNames[s.cat]+'</span><h3>'+s.title+'</h3><p class="what">'+s.what+'</p></div>' +
+          '<svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '</button>' +
+        '<div class="skill-body"><div class="skill-body-in">' +
+          '<div class="argline"><div class="k">Argumento de venda</div><p>'+s.arg+'</p></div>' +
+          '<div class="pitchline"><p>&ldquo;'+s.pitch+'&rdquo;</p><button class="copy-btn" data-copy="'+s.pitch.replace(/"/g,'&quot;')+'">Copiar</button></div>' +
+          '<div class="fitmeta">'+s.tags.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>' +
+        '</div></div>';
+      grid.appendChild(card);
+    });
+  
+    grid.addEventListener('click', function(e){
+      var head = e.target.closest('.skill-head');
+      if(head){
+        head.closest('.skill-card').classList.toggle('open');
+        return;
+      }
+      var cb = e.target.closest('.copy-btn');
+      if(cb){ doCopy(cb); }
+    });
+  
+    function doCopy(btn){
+      var text = btn.getAttribute('data-copy');
+      var reset = function(){ btn.textContent = 'Copiar'; btn.classList.remove('copied'); };
+      var ok = function(){ btn.textContent = 'Copiado ✓'; btn.classList.add('copied'); setTimeout(reset, 1600); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(ok).catch(ok);
+      } else { ok(); }
+    }
+    document.addEventListener('click', function(e){
+      var cb = e.target.closest('.copy-btn');
+      if(cb && !e.target.closest('#skillGrid')) doCopy(cb);
+    });
+  
+    // filter chips
+    var chips = document.querySelectorAll('#chips .chip');
+    chips.forEach(function(chip){
+      chip.addEventListener('click', function(){
+        chips.forEach(function(c){ c.classList.remove('active'); });
+        chip.classList.add('active');
+        var f = chip.dataset.filter;
+        document.querySelectorAll('.skill-card').forEach(function(card){
+          card.classList.toggle('hidden', f!=='todas' && card.dataset.cat!==f);
+        });
+      });
+    });
+  
+    // shop tabs
+    var tabs = document.querySelectorAll('.shoptab');
+    tabs.forEach(function(tab){
+      tab.addEventListener('click', function(){
+        tabs.forEach(function(t){ t.classList.remove('active'); });
+        tab.classList.add('active');
+        document.querySelectorAll('.shoppanel').forEach(function(p){
+          p.classList.toggle('active', p.dataset.panel===tab.dataset.tab);
+        });
+      });
+    });
+  
+    // learn tabs (Aprenda a usar)
+    var ltabs = document.querySelectorAll('.learntab');
+    ltabs.forEach(function(tab){
+      tab.addEventListener('click', function(){
+        ltabs.forEach(function(t){ t.classList.remove('active'); });
+        tab.classList.add('active');
+        document.querySelectorAll('.learnpanel').forEach(function(p){
+          p.classList.toggle('active', p.dataset.lpanel===tab.dataset.ltab);
+        });
+      });
+    });
+  
+    // compare toggle
+    var cmpData = {
+      off:[
+        'Cliente escreve no WhatsApp pessoal do vendedor — nada fica registrado ou organizado.',
+        'Preço e disponibilidade são respondidos "de cabeça", sem catálogo oficial.',
+        'Pagamento e endereço são combinados manualmente, copiado e colado.',
+        'Sem dado de tempo de resposta, satisfação ou volume — renovar contrato depende de opinião, não de número.'
+      ],
+      on:[
+        'Cliente escreve, IA e fila distribuem automaticamente pro atendente certo.',
+        'Catálogo mostra produto, preço e cupom validado — a IA nunca inventa valor.',
+        'Pagamento e logística acontecem dentro do mesmo fluxo, sem trocar de app.',
+        'TME, TMR, TMA e CSAT ficam registrados — dá pra provar resultado em qualquer reunião.'
+      ]
+    };
+    var cmpToggle = document.getElementById('cmp-toggle');
+    var cmpList = document.getElementById('cmp-list');
+    var lblAntes = document.getElementById('lbl-antes');
+    var lblDepois = document.getElementById('lbl-depois');
+    var xIco = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#C43D3D" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    var checkIco = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#00B914" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function renderCmp(on){
+      var items = on ? cmpData.on : cmpData.off;
+      var ico = on ? checkIco : xIco;
+      cmpList.innerHTML = items.map(function(t){ return '<li>'+ico+'<span>'+t+'</span></li>'; }).join('');
+      cmpToggle.classList.toggle('on', on);
+      lblAntes.classList.toggle('active', !on);
+      lblDepois.classList.toggle('active', on);
+    }
+    cmpToggle.addEventListener('click', function(){ renderCmp(!cmpToggle.classList.contains('on')); });
+    renderCmp(false);
+  
+    // calculator
+    var rConv = document.getElementById('rConv'), rTicket = document.getElementById('rTicket'), rConv2 = document.getElementById('rConv2');
+    var vConv = document.getElementById('vConv'), vTicket = document.getElementById('vTicket'), vConv2 = document.getElementById('vConv2');
+    var oPerdidas = document.getElementById('oPerdidas'), oRecuperaveis = document.getElementById('oRecuperaveis'), oReceita = document.getElementById('oReceita');
+    function fmtInt(n){ return Math.round(n).toLocaleString('pt-BR'); }
+    function fmtBRL(n){ return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); }
+    function calc(){
+      var conv = +rConv.value, ticket = +rTicket.value, pct = +rConv2.value;
+      vConv.textContent = fmtInt(conv);
+      vTicket.textContent = fmtBRL(ticket);
+      vConv2.textContent = pct + '%';
+      var perdidas = conv * (pct/100);
+      var recuperaveis = perdidas * 0.5;
+      var receita = recuperaveis * ticket;
+      oPerdidas.textContent = fmtInt(perdidas) + ' / mês';
+      oRecuperaveis.textContent = fmtInt(recuperaveis) + ' / mês';
+      oReceita.textContent = fmtBRL(receita);
+    }
+    [rConv, rTicket, rConv2].forEach(function(el){ el.addEventListener('input', calc); });
+    calc();
+  
+    // discovery + faq
+    var discovery = [
+      'Hoje, quantas conversas de venda chegam por WhatsApp por mês — e quem responde isso?',
+      'Existe fila, ou o primeiro atendente livre puxa o cliente pra si mesmo?',
+      'Como vocês sabem, hoje, se um preço passado errado pra um cliente?',
+      'O que acontece quando chega mensagem fora do horário comercial?',
+      'Vocês conseguem medir hoje tempo de resposta ou satisfação do atendimento?'
+    ];
+    var dEl = document.getElementById('discovery');
+    discovery.forEach(function(q, i){
+      var d = document.createElement('div');
+      d.className = 'qcard';
+      d.innerHTML = '<span class="qn">Q'+(i+1)+'</span><p>'+q+'</p>';
+      dEl.appendChild(d);
+    });
+  
+    var faqs = [
+      {q:'"Já uso o WhatsApp Business normal, pra que preciso disso?"', a:'O WhatsApp Business resolve mensagem individual. Suri Shop resolve operação: fila organizada entre vários atendentes, IA com base de conhecimento própria, catálogo com preço sempre certo, pagamento e logística integrados — e relatório pra provar resultado. É a diferença entre "ter WhatsApp" e "ter uma operação de vendas dentro do WhatsApp".'},
+      {q:'"Minha equipe já dá conta manualmente."', a:'Pergunte pelo tempo médio de resposta e pela taxa de erro de preço hoje. Sem Distribuição de Atendimento e Encerramento Automático, a fila trava e ninguém enxerga isso até o cliente reclamar. É esforço manual disfarçado de "está dando conta".'},
+      {q:'"E o preço, quanto custa?"', a:'Não estime valor nessa conversa — condição comercial é assunto do time de parcerias Suri. Foque em mapear o volume de conversas e o ticket médio do cliente (use a calculadora desta página) pra levar uma proposta dimensionada, e leve a definição de preço pro próximo passo.'},
+      {q:'"Dá trabalho migrar ou configurar?"', a:'A configuração das Habilidades é guiada — horários, feriados, distribuição e pesquisa de satisfação se ativam em poucos passos dentro do próprio painel. A Suri Assistant sobe com base de conhecimento em PDF, DOC ou site, sem precisar de time técnico dedicado.'},
+      {q:'"A IA pode falar besteira ou prometer algo errado?"', a:'Não, por desenho: a boa prática de configuração instrui a IA a nunca informar preço — ela sempre direciona pro catálogo oficial. Isso é justamente o que dá segurança pra usar IA generativa numa conversa de venda sem risco de marca.'}
+    ];
+    var fEl = document.getElementById('faqlist');
+    faqs.forEach(function(f){
+      var it = document.createElement('div');
+      it.className = 'faq-item';
+      it.innerHTML = '<button class="faq-q"><span>'+f.q+'</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="faq-a"><p>'+f.a+'</p></div>';
+      fEl.appendChild(it);
+    });
+    fEl.addEventListener('click', function(e){
+      var b = e.target.closest('.faq-q');
+      if(b) b.closest('.faq-item').classList.toggle('open');
+    });
+  
+  })();
+</script>
+<script src="conhecimento.js"></script>
+<script src="pesquisa.js"></script>
+</body>
+</html>

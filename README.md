@@ -12,6 +12,7 @@ assets/hub.css           Design system compartilhado (tokens, topnav, botões, c
 assets/guide.css         Componentes dos guias gamificados (Closer/SDR)
 assets/hub.js            Sessão/login, guard das páginas internas, pill do usuário
 assets/img/              Logo, favicon e banner
+acervo/                  Acervo Suri: conhecimento de produto (aba Acervo) + busca em tudo sobre a Suri (aba Pesquisar)
 guias/                   Escolha entre Closer e SDR
 closer/                  Guia do Closer: processo de vendas em 2 calls (Call 1 e Call 2)
 sdr/                     Guia gamificado do SDR com scorecard
@@ -22,6 +23,15 @@ treinamentos-rd/         Treinamentos RD em duas trilhas: Vendas (Closer) e Pré
 desempenho/              Painel de Desempenho do Closer (notas IA + humana)
 tests/                   Testes (node --test) dos módulos com lógica
 ```
+
+## Acervo Suri (`acervo/`)
+
+Conhecimento de produto da Suri para o vendedor consultar, com duas abas:
+
+- **Acervo**: o Acervo Suri original (oportunidade, como funciona, habilidades, loja, telas da plataforma, métricas, calculadora, apresentações, demos e playbook rápido). Cada seção tem link direto: `acervo/index.html#sec-loja`, `#sec-habilidades`, `#sec-apresentacoes`…
+- **Pesquisar**: busca em toda a base de conhecimento (sem acento, sem diferenciar maiúsculas, com sinônimos). Cada resultado traz a resposta, a frase pronta para copiar e onde aprofundar. Link direto com busca: `acervo/index.html#pesquisar=pix`. Atalho de teclado: `/`.
+
+**Como adicionar conhecimento:** inclua um item no array `KB` de `acervo/conhecimento.js` com `cat`, `title`, `body`, `tags` (sinônimos que o vendedor pode digitar), `pitch` (opcional) e `links` (`#sec-…` para uma seção do Acervo, `../pasta/` para outra página do HUB ou URL externa).
 
 ## Como adicionar um treinamento RD
 
